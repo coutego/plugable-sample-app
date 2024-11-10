@@ -2,6 +2,7 @@
   (:require [clojure.tools.namespace.repl :as repl]
             [pluggable.core :as pluggable]
             [plugins.config :as config]
+            [plugins.persistence :as persistence]
             [pluggable-injectable.core :as pluggable-injectable]))
 
 ;; Prevent reloading this namespace during repl refresh
@@ -16,7 +17,8 @@
   (alter-var-root #'system (fn [_]
                             (pluggable-injectable/load-plugins
                              [pluggable-injectable/injectable-plugin
-                              plugins.config/plugin]))))
+                              plugins.config/plugin
+                              plugins.persistence/plugin]))))
 
 (defn start []
   (println "Starting development system...")
