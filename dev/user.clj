@@ -1,0 +1,50 @@
+(ns user
+  (:require [clojure.tools.namespace.repl :as repl]
+            [pluggable.core :as pluggable]
+            [plugins.config :as config]
+            [pluggable-injectable.core :as pluggable-injectable]))
+
+;; Prevent reloading this namespace during repl refresh
+(repl/disable-reload! *ns*)
+
+;; Add source paths for pluggable and injectable
+(repl/set-refresh-dirs "src" "dev")
+
+(def system nil)
+
+(defn init []
+  (alter-var-root #'system (fn [_]
+                            (pluggable-injectable/load-plugins
+                             [pluggable-injectable/injectable-plugin
+                              plugins.config/plugin]))))
+
+(defn start []
+  (println "Starting development system...")
+  (init))
+
+(defn stop []
+  (alter-var-root #'system (constantly nil)))
+
+(defn reset []
+  (stop)
+  (repl/refresh :after 'user/start))
+
+(defn reset-all []
+  (stop)
+  (repl/refresh-all :after 'user/start))
+
+;; Automatically start the system when loading user.clj
+(defn start-development []
+  (println "Starting development environment...")
+  (start))
+
+(comment
+  ;; Evaluate these forms in your REPL as needed
+  (start)
+  (stop)
+  (reset)
+  (reset-all)
+  
+  ;; Test the configuration plugin
+  (-> system :config/get-setting)
+  )

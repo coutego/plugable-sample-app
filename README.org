@@ -1,0 +1,22 @@
+* Pluggable Configuration Example
+This project demonstrates the use of the Pluggable framework with a
+configuration plugin.
+
+** Development
+Start a REPL and evaluate forms in =dev/user.clj=.
+
+** Structure
+- =src/pluggable/= - Pluggable framework source
+- =src/injectable/= - Injectable framework source
+- =src/plugins/= - Plugin implementations
+- =dev/= - Development utilities and examples
+- =test/= - Tests
+
+** Usage
+1. Start your REPL
+2. The system will automatically start via =user/start-development=
+3. Use =(reset)= to reload changes
+4. Use =(reset-all)= to reload all namespaces including clojure.core
+
+** License
+This project is licensed under the same terms as Clojure.
