@@ -2,7 +2,7 @@
   "Plugin that manages application and plugin configuration settings"
   (:require [malli.core :as m]
             [malli.error :as me]
-            [plugins.config :as config]))
+            [plugins.persistence :as persistence]))
 
 ;; Malli schemas for configuration settings validation
 (def setting-schema
@@ -26,23 +26,23 @@
         (when (string? result) ; validator returned error message
           (throw (ex-info (str "Invalid value for setting: " result)
                          {:setting setting-def :value value}))))
-      
+
       ;; Then check type-specific validations
       (= type :integer)
       (when-not (integer? value)
         (throw (ex-info "Value must be an integer"
                        {:setting setting-def :value value})))
-      
-      (= type :number) 
+
+      (= type :number)
       (when-not (number? value)
         (throw (ex-info "Value must be a number"
                        {:setting setting-def :value value})))
-      
+
       (= type :choice)
       (when-not (contains? (set choices) value)
         (throw (ex-info (str "Value must be one of: " (pr-str choices))
                        {:setting setting-def :value value})))
-      
+
       (= type :text)
       (when-not (string? value)
         (throw (ex-info "Value must be a string"
@@ -76,33 +76,61 @@
 (defn get-setting
   "Retrieves a configuration setting value.
    If no value is set, returns nil."
-  [settings settings-atom setting-key]
-
-  (if (get-in settings [setting-key])
-    (get @settings-atom setting-key)
+  [settings store-get plugin-id setting-key]
+  (if-let [setting-def (get settings setting-key)]
+    (store-get plugin-id setting-key)
     (throw (ex-info (str "Unknown setting: " setting-key)
                    {:setting-key setting-key}))))
 
-(defn set-setting
+(defn set-setting!
   "Sets a configuration setting value after validating it against the setting definition.
    Returns the new value if successful, throws an exception if validation fails."
-  [settings setting-atom setting-key value]
-  (if-let [setting-def (get-in settings [setting-key])]
+  [settings store-set plugin-id setting-key value]
+  (if-let [setting-def (get settings setting-key)]
     (do
       (validate-setting-value setting-def value)
-      (swap! setting-atom assoc setting-key value)
-      value)
+      (store-set plugin-id setting-key value))
     (throw (ex-info (str "Unknown setting: " setting-key)
                    {:setting-key setting-key :value value}))))
 
+(defn clear-settings!
+  "Clears all settings for a plugin"
+  [clear-store plugin-id]
+  (clear-store plugin-id))
+
 (def plugin
   {:id :config-plugin
+   :deps [plugins.persistence/plugin] ; Specify deps as a vector with one element
 
+   ;; Define the settings extension point
    :extensions [{:key :config/settings
-                 :handler process-settings
-                 :doc "List of configuration settings, each with name, type, and optional validator/choices"}]
+                :handler process-settings
+                :doc "List of configuration settings, each with name, type, and optional validator/choices"}]
 
-   :beans {:config/values [:= (atom {})]
-           :config/get-setting [get-setting :config/settings :config/values '?key]
-           :config/set-setting [set-setting :config/settings :config/values '?key '?value]}
+   ;; Define our persistence queries
+   :persistence/queries
+   [{:name :list-settings
+     :doc "Lists all settings for a plugin"
+     :query (fn [storage plugin-id]
+              (keys (get @storage plugin-id)))}
+
+    {:name :settings-count
+     :doc "Counts number of settings for a plugin"
+     :query (fn [storage plugin-id]
+              (count (get @storage plugin-id)))}]
+
+   ;; Define the configuration beans that use persistence
+   :beans
+   {:config/get-setting [get-setting
+                        :config/settings
+                        :persistence/get
+                        '?plugin-id
+                        '?key]
+
+    :config/set-setting [set-setting!
+                        :config/settings
+                        :persistence/store
+                        '?plugin-id
+                        '?key
+                        '?value]}
    :config/settings [{:name :foo :type :text}]})
