@@ -1,0 +1,8 @@
+.aider*
+.env
+/.DS_Store
+/.nrepl-port
+/.cpcache/
+/docs/.DS_Store
+/src/.DS_Store
+/docs/generation/
