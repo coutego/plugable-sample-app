@@ -1,9 +1,9 @@
 (ns user
   (:require [clojure.tools.namespace.repl :as repl]
-            [pluggable.core :as pluggable]
             [plugins.config :as config]
             [plugins.persistence :as persistence]
-            [pluggable-injectable.core :as pluggable-injectable]))
+            [pluggable-injectable.core :as pluggable-injectable]
+            [plugins.shell-tui :as shell-tui]))
 
 ;; Prevent reloading this namespace during repl refresh
 (repl/disable-reload! *ns*)
@@ -17,8 +17,9 @@
   (alter-var-root #'system (fn [_]
                             (pluggable-injectable/load-plugins
                              [pluggable-injectable/injectable-plugin
+                              plugins.persistence/plugin
                               plugins.config/plugin
-                              plugins.persistence/plugin]))))
+                              plugins.shell-tui/plugin]))))
 
 (defn start []
   (println "Starting development system...")
