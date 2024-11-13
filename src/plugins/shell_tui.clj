@@ -1,0 +1,123 @@
+(ns plugins.shell-tui
+  "Plugin that provides a three-section TUI shell using clojure-lanterna"
+  (:require [lanterna.screen :as s]))
+
+;; Helper functions for section dimensions
+(defn- get-screen-dimensions [screen]
+  (let [[cols rows] (s/get-size screen)]
+    {:width cols
+     :height rows}))
+
+(defn- get-section-dimensions [screen]
+  (let [{:keys [width height]} (get-screen-dimensions screen)]
+    {:top {:x 0 :y 0 :width width :height 1}
+     :main {:x 0 :y 1 :width width :height (- height 2)}
+     :bottom {:x 0 :y (dec height) :width width :height 1}}))
+
+;; Default renderers that just show placeholder text
+(defn- default-top-renderer [screen _state]
+  (let [{:keys [width]} (get-screen-dimensions screen)]
+    (s/put-string screen 0 0 (str "(top renderer)" (apply str (repeat (- width 14) " "))))
+    screen))
+
+(defn- default-main-renderer [screen _state]
+  (let [{:keys [x y width height]} (:main (get-section-dimensions screen))]
+    (s/put-string screen x y (str "(main renderer)"))
+    screen))
+
+(defn- default-bottom-renderer [screen _state]
+  (let [{:keys [width]} (get-screen-dimensions screen)
+        {:keys [x y]} (:bottom (get-section-dimensions screen))]
+    (s/put-string screen x y (str "(bottom renderer)" (apply str (repeat (- width 17) " "))))
+    screen))
+
+;; Extension point handlers
+(defn- renderer-handler [db values]
+  (if (empty? values)
+    db
+    (assoc db :renderer (last values))))
+
+(defn- process-top-renderer [db values]
+  (renderer-handler db values))
+
+(defn- process-main-renderer [db values]
+  (renderer-handler db values))
+
+(defn- process-bottom-renderer [db values]
+  (renderer-handler db values))
+
+;; Main rendering function
+(defn render-shell!
+  "Main render function that composes all sections"
+  [screen state renderers]
+  (let [{:keys [top main bottom]} renderers]
+    (s/clear screen)
+
+    ;; Render each section
+    (-> screen
+        (top state)
+        (main state)
+        (bottom state))
+
+    ;; Actually update the screen
+    (s/redraw screen)))
+
+;; Screen management functions
+(defn create-screen! []
+  (let [screen (s/get-screen :swing)]
+    (s/start screen)
+    screen))
+
+(defn stop-screen! [screen]
+  (s/stop screen))
+
+;; Plugin definition
+(def plugin
+  {:id :shell-tui
+
+   :extensions
+   [{:key :shell-tui/top
+     :handler process-top-renderer
+     :doc "Function that renders the top section of the shell.
+           Takes [screen state] as arguments."}
+
+    {:key :shell-tui/main
+     :handler process-main-renderer
+     :doc "Function that renders the main content section of the shell.
+           Takes [screen state] as arguments."}
+
+    {:key :shell-tui/bottom
+     :handler process-bottom-renderer
+     :doc "Function that renders the bottom section of the shell.
+           Takes [screen state] as arguments."}]
+
+   :beans
+   {:shell-tui/screen {:constructor [create-screen!]
+                       :mutators [[stop-screen!]]}
+
+    :shell-tui/render [render-shell!
+                       :shell-tui/screen
+                       '?state
+                       {:top default-top-renderer
+                        :main default-main-renderer
+                        :bottom default-bottom-renderer}]}})
+
+;; Utility functions for other plugins to use
+(defn clear-section!
+  "Utility function to clear a specific section of the screen"
+  [screen section]
+  (let [{:keys [x y width height]} (get section (get-section-dimensions screen))]
+    (doseq [row (range height)
+            col (range width)]
+      (s/put-string screen (+ x col) (+ y row) " "))
+    screen))
+
+(defn write-line-in-section!
+  "Utility function to write a line of text in a specific section"
+  [screen section text & {:keys [row] :or {row 0}}]
+  (let [{:keys [x y width]} (get section (get-section-dimensions screen))
+        trimmed-text (if (> (count text) width)
+                      (subs text 0 width)
+                      (str text (apply str (repeat (- width (count text)) " "))))]
+    (s/put-string screen x (+ y row) trimmed-text)
+    screen))
