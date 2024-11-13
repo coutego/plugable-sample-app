@@ -36,6 +36,11 @@
   (stop)
   (repl/refresh-all :after 'user/start))
 
+(defn run-tests []
+  (println "Running all tests...")
+  ((requiring-resolve 'cognitect.test-runner.api/test)
+   {:dirs ["test"]}))
+
 ;; Automatically start the system when loading user.clj
 (defn start-development []
   (println "Starting development environment...")
@@ -47,6 +52,7 @@
   (stop)
   (reset)
   (reset-all)
+  (run-tests)
   
   ;; Test the configuration plugin
   (-> system :config/get-setting)
