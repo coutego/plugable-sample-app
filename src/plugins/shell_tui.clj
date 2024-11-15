@@ -62,49 +62,56 @@
     ;; Actually update the screen
     (s/redraw screen)))
 
-(def screen "The atom that holds the app screen" (atom nil))
+;; Screen manager state
+(defn create-screen-manager []
+  {:screen nil
+   :state (atom {:scroll-offset 0})})
 
-;; Screen management functions
-(defn create-screen! []
-  (if (nil? @screen)
-    (reset! screen (s/get-screen :swing))
-    (s/start @screen)))
+;; Screen lifecycle functions  
+(defn start-app! [manager]
+  (let [screen (s/get-screen :swing)]
+    (s/start screen)
+    (assoc manager :screen screen)))
 
-(defn stop-screen! [screen]
-  (s/stop @screen)
-  (reset! screen nil))
+(defn stop-app! [manager]
+  (when-let [screen (:screen manager)]
+    (s/stop screen))
+  (assoc manager :screen nil))
 
 ;; Plugin definition
 (def plugin
   {:id :shell-tui
 
    :extensions
-   [{:key :shell-tui/top
+   [{:key :shell-tui/top-renderer
      :handler process-top-renderer
-     :doc "Function that renders the top section of the shell.
-           Takes [screen state] as arguments."}
+     :doc "Function that renders the top bar (1 line). Takes [screen state] as args."}
 
-    {:key :shell-tui/main
-     :handler process-main-renderer
-     :doc "Function that renders the main content section of the shell.
-           Takes [screen state] as arguments."}
+    {:key :shell-tui/main-renderer
+     :handler process-main-renderer 
+     :doc "Function that renders the main content area with scrolling support. Takes [screen state visible-lines scroll-offset] as args."}
 
-    {:key :shell-tui/bottom
+    {:key :shell-tui/bottom-renderer
      :handler process-bottom-renderer
-     :doc "Function that renders the bottom section of the shell.
-           Takes [screen state] as arguments."}]
+     :doc "Function that renders the bottom bar (1 line). Takes [screen state] as args."}]
 
    :beans
-   {:shell-tui/screen [:= screen]
-    :shell-tui/start-app [create-screen!]
-    :shell-tui/stop-app [stop-screen!]
+   {:shell-tui/screen-manager 
+    {:constructor [(fn [] (create-screen-manager))]}
 
-    :shell-tui/render [render-shell!
-                       :shell-tui/screen
-                       '?state
-                       {:top default-top-renderer
-                        :main default-main-renderer
-                        :bottom default-bottom-renderer}]}})
+    :shell-tui/start-app! 
+    {:constructor [start-app! :shell-tui/screen-manager]}
+    
+    :shell-tui/stop-app!
+    {:constructor [stop-app! :shell-tui/screen-manager]}
+
+    :shell-tui/render 
+    {:constructor [render-shell! 
+                  :shell-tui/screen-manager
+                  '?state
+                  {:top default-top-renderer
+                   :main default-main-renderer
+                   :bottom default-bottom-renderer}]}}})
 
 ;; Utility functions for other plugins to use
 (defn clear-section!
