@@ -62,14 +62,17 @@
     ;; Actually update the screen
     (s/redraw screen)))
 
+(def screen "The atom that holds the app screen" (atom nil))
+
 ;; Screen management functions
 (defn create-screen! []
-  (let [screen (s/get-screen :swing)]
-    (s/start screen)
-    screen))
+  (if (nil? @screen)
+    (reset! screen (s/get-screen :swing))
+    (s/start @screen)))
 
 (defn stop-screen! [screen]
-  (s/stop screen))
+  (s/stop @screen)
+  (reset! screen nil))
 
 ;; Plugin definition
 (def plugin
@@ -92,8 +95,9 @@
            Takes [screen state] as arguments."}]
 
    :beans
-   {:shell-tui/screen {:constructor [create-screen!]
-                       :mutators [[stop-screen!]]}
+   {:shell-tui/screen [:= screen]
+    :shell-tui/start-app [create-screen!]
+    :shell-tui/stop-app [stop-screen!]
 
     :shell-tui/render [render-shell!
                        :shell-tui/screen
