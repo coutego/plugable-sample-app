@@ -3,7 +3,8 @@
             [plugins.config :as config]
             [plugins.persistence :as persistence]
             [pluggable-injectable.core :as pluggable-injectable]
-            [plugins.shell-tui :as shell-tui]))
+            [plugins.shell-tui :as shell-tui]
+            [plugins.web-client :as web-client]))
 
 ;; Prevent reloading this namespace during repl refresh
 (repl/disable-reload! *ns*)

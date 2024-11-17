@@ -1,6 +1,7 @@
 (ns injectable.container-test
   (:require [injectable.container :as sut]
-            [clojure.spec.alpha :as s]
+            [malli.core :as m]
+            [malli.error :as me]
             #?(:clj [clojure.test :as t :refer [deftest testing is]]
                :cljs [cljs.test :as t :include-macros true :refer [deftest testing is]]))
   (:import [clojure.lang ExceptionInfo]))
