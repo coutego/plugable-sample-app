@@ -6,15 +6,13 @@
 (defn- root-content-handler [db values]
   (if (empty? values)
     db
-    (assoc db :web-client/root-content (last values))))
+    (assoc db :web-client/root-content (r/atom (last values)))))
 
 ;; Reagent component
 (defn root-component []
-  (let [content (r/atom nil)]
-    (fn []
-      (when-let [root-content (r/atom (get @content :web-client/root-content))]
-        (when-let [content-fn @root-content]
-          [:div (content-fn)])))))
+  (fn []
+    (when-let [root-content (get @pluggable-injectable.core/cached-container :web-client/root-content)]
+      [:div (@root-content)])))
 
 ;; Plugin definition
 (def plugin
