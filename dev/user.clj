@@ -46,6 +46,22 @@
   (println "Starting development environment...")
   (start))
 
+(defn web
+  "Load a list of plugins, get the root-component bean, and mount it on the web application.
+   If an error happens, show it in the console and do not mount anything.
+   Otherwise unmount the previous root-component and mount the new one."
+  [& [plugins]]
+  (try
+    (let [plugins (or plugins [plugins.web-client/plugin])
+          system (pluggable-injectable.core/load-plugins plugins)
+          root-component (get-in system [:beans :web-client/root-component])]
+      (when (and @pluggable-injectable.core/cached-container :web-client/root-content)
+        (reagent.dom/unmount-component-at-node (.getElementById js/document "app")))
+      (reagent.dom/render [root-component] (.getElementById js/document "app"))
+      (reset! pluggable-injectable.core/cached-container system))
+    (catch Exception e
+      (println "Error loading plugins or mounting root-component:" (.getMessage e)))))
+
 (comment
   ;; Evaluate these forms in your REPL as needed
   (start)
