@@ -57,7 +57,9 @@
    Creates a var named 'plugin' in the current namespace.
    Throws detailed error messages if validation fails."
   [plugin-def]
-  `(let [plugin# ~plugin-def]
+  `(let [plugin# (cond-> ~plugin-def
+                  (:deps ~plugin-def)
+                  (update :deps (fn [deps#] (mapv (fn [dep#] (keyword (namespace dep#) (name dep#))) deps#))))]
      (try
        (def ~'plugin (register-plugin! plugin#))
        (catch Exception e#
