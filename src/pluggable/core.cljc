@@ -17,12 +17,51 @@
        vec)
    db))
 
-(def ^:private plugin-register "Holds all the plugins that the systms knows about") ;; FIXME: decide whether to use an atom or a variable that gets redefined or something else
+(def ^:private plugin-registry 
+  "Atom holding all registered plugins"
+  (atom {}))
 
-(defmacro defplugin [plugin]
-  ;; Check that the plugin is a valid plugin definition (i.e. that it conforms to the malli schema
-  ;; Check that the plugins it depends on exist
-  ;; Add the plugin (and any dependencies) to the plugin-register)
-  ;; If any error ocurred, produce a very user friendly error of what failed)
-  ;; If everything went well, then define a 'plugin' var in the namespace of the code calling this function
-)
+(defn register-plugin!
+  "Registers a plugin in the global registry. 
+   Validates the plugin and its dependencies before registration.
+   Returns the plugin if successful, throws detailed errors if validation fails."
+  [plugin]
+  (when-let [errors (m/explain c/plugin-schema plugin)]
+    (throw (ex-info "Invalid plugin definition" 
+                   {:errors (me/humanize errors)
+                    :plugin plugin})))
+  
+  (let [plugin-id (:id plugin)
+        deps (:deps plugin)]
+    
+    ;; Validate dependencies exist
+    (when deps
+      (doseq [dep deps]
+        (when-not (get @plugin-registry dep)
+          (throw (ex-info (str "Plugin " plugin-id " depends on non-existent plugin " dep)
+                         {:plugin plugin-id
+                          :missing-dep dep})))))
+    
+    ;; Check for duplicate IDs
+    (when (contains? @plugin-registry plugin-id)
+      (throw (ex-info (str "Plugin with ID " plugin-id " is already registered")
+                     {:plugin plugin})))
+    
+    ;; Register the plugin
+    (swap! plugin-registry assoc plugin-id plugin)
+    
+    plugin))
+
+(defmacro defplugin
+  "Defines and registers a plugin. The plugin definition must conform to the plugin schema.
+   Dependencies are validated against the plugin registry.
+   Creates a var named 'plugin' in the current namespace.
+   Throws detailed error messages if validation fails."
+  [plugin-def]
+  `(let [plugin# ~plugin-def]
+     (try
+       (def ~'plugin (register-plugin! plugin#))
+       (catch Exception e#
+         (throw (ex-info "Failed to define plugin"
+                        {:plugin plugin#
+                         :cause (.getMessage e#)}))))))
