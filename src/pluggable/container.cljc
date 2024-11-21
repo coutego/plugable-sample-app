@@ -8,17 +8,11 @@
 (def plugin-schema
   [:map
    [:id keyword?]
-   [:deps {:optional true} [:sequential [:ref "Plugin"]]]
+   [:deps {:optional true} [:sequential keyword?]]
    [:loader {:optional true} fn?]])
 
 (def plugins-schema
-  [:sequential [:ref "Plugin"]])
-
-(def registry
-  {"Plugin" [:map
-             [:id keyword?]
-             [:deps {:optional true} [:sequential [:ref "Plugin"]]]
-             [:loader {:optional true} fn?]]})
+  [:sequential [:ref #'plugin-schema]])
 
 (defn- crash [msg] (throw (ex-info msg {:cause msg})))
 (defn- crash-if [condition msg] (when condition (crash msg)))
@@ -70,7 +64,7 @@
             "pluggable.core/load-plugins: plugins need to be passed as a vector")
   (crash-if (not (or (nil? db) (map? db)))
             "pluggable.core/load-plugins: db must be a map")
-  (when-let [errors (m/explain plugins-schema plugins {:registry registry})]
+  (when-let [errors (m/explain plugins-schema plugins)]
     (crash-if true
               (str "pluggable.core/load-plugins: plugins does not comply with schema: "
                    (me/humanize errors))))
