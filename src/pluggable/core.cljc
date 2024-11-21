@@ -1,7 +1,9 @@
 (ns pluggable.core
   "Pluggable is a plugin container which supports the creation of plugin
    based architectures in Clojure(Script)."
-  (:require [pluggable.container :as c]
+  (:require [malli.core :as m]
+            [malli.error :as me]
+            [pluggable.container :as c]
             [pluggable.root-plugin :as root]))
 
 (defn load-plugins
@@ -65,3 +67,11 @@
          (throw (ex-info "Failed to define plugin"
                         {:plugin plugin#
                          :cause (.getMessage e#)}))))))
+
+(defn registered-plugins []
+  "Returns the list of registered plugins"
+  ;; FIXME)
+
+(defn describe-registered-plugins []
+  "Returns a string containing a Markdown document documented all registered plugins for humans to read"
+  ;; FIXME)
