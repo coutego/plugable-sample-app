@@ -20,3 +20,7 @@ Start a REPL and evaluate forms in =dev/user.clj=.
 
 ** License
 This project is licensed under the same terms as Clojure.
+
+* Tooling
+export OPENROUTER_API_KEY=<key>
+aider --model openrouter/anthropic/claude-3.5-sonnet

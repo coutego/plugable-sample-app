@@ -3,6 +3,7 @@
    based architectures in Clojure(Script)."
   (:require [malli.core :as m]
             [malli.error :as me]
+            [clojure.string :as str]
             [pluggable.container :as c]
             [pluggable.root-plugin :as root]))
 
@@ -68,10 +69,25 @@
                         {:plugin plugin#
                          :cause (.getMessage e#)}))))))
 
-(defn registered-plugins []
+(defn registered-plugins
   "Returns the list of registered plugins"
-  ;; FIXME)
+  []
+  (vals @plugin-registry))
 
-(defn describe-registered-plugins []
-  "Returns a string containing a Markdown document documented all registered plugins for humans to read"
-  ;; FIXME)
+(defn describe-registered-plugins
+  "Returns a string containing a Markdown document documenting all registered plugins for humans to read"
+  []
+  (let [plugins (registered-plugins)]
+    (str "# Registered Plugins\n\n"
+         (apply str
+                (for [plugin plugins]
+                  (let [{:keys [id deps extensions]} plugin]
+                    (str "## " (name id) "\n\n"
+                         (when deps
+                           (str "Dependencies: " (str/join ", " (map name deps)) "\n\n"))
+                         (when extensions
+                           (str "### Extension Points\n\n"
+                                (apply str
+                                       (for [{:keys [key doc]} extensions]
+                                         (str "- `" (name key) "` - " doc "\n")))
+                                "\n")))))))))
