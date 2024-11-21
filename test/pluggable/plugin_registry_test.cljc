@@ -6,7 +6,7 @@
 
 ;; Reset plugin registry between tests
 (defn reset-registry [f]
-  (reset! #'pluggable.core/plugin-registry {})
+  (reset! @#'pluggable.core/plugin-registry {})
   (f))
 
 (use-fixtures :each reset-registry)
