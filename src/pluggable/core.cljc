@@ -21,7 +21,7 @@
        vec)
    db))
 
-(def ^:private plugin-registry 
+(def ^:dynamic plugin-registry 
   "Atom holding all registered plugins"
   (atom {}))
 
