@@ -57,22 +57,12 @@
    Creates a var named 'plugin' in the current namespace.
    Throws detailed error messages if validation fails."
   [plugin-def]
-  (let [deps (get plugin-def :deps)
-        converted-deps (when deps
-                        (mapv (fn [dep]
-                               (if (symbol? dep)
-                                 (keyword (namespace dep) (name dep))
-                                 dep))
-                             deps))
-        modified-def (if deps
-                      (assoc plugin-def :deps converted-deps)
-                      plugin-def)]
-    `(try
-       (def ~'plugin (register-plugin! ~modified-def))
-       (catch Exception e#
-         (throw (ex-info "Failed to define plugin"
-                        {:plugin ~modified-def
-                         :cause (.getMessage e#)}))))))
+  `(try
+     (def ~'plugin (register-plugin! ~plugin-def))
+     (catch Exception e#
+       (throw (ex-info "Failed to define plugin"
+                      {:plugin ~plugin-def
+                       :cause (.getMessage e#)})))))
 
 (defn registered-plugins
   "Returns the list of registered plugins"
