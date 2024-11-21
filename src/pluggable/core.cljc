@@ -46,12 +46,7 @@
                          {:plugin plugin-id
                           :missing-dep dep})))))
     
-    ;; Check for duplicate IDs
-    (when (contains? @plugin-registry plugin-id)
-      (throw (ex-info (str "Plugin with ID " plugin-id " is already registered")
-                     {:plugin plugin})))
-    
-    ;; Register the plugin
+    ;; Register or re-register the plugin
     (swap! plugin-registry assoc plugin-id plugin)
     
     plugin))
