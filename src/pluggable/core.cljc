@@ -59,7 +59,12 @@
   [plugin-def]
   `(let [plugin# (cond-> ~plugin-def
                   (:deps ~plugin-def)
-                  (update :deps (fn [deps#] (mapv (fn [dep#] (keyword (namespace dep#) (name dep#))) deps#))))]
+                  (update :deps (fn [deps#] 
+                                (mapv (fn [dep#]
+                                       (if (symbol? dep#)
+                                         (keyword (namespace dep#) (name dep#))
+                                         dep#))
+                                     deps#))))]
      (try
        (def ~'plugin (register-plugin! plugin#))
        (catch Exception e#
