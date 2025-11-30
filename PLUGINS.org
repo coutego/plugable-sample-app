@@ -9,3 +9,21 @@ This document describes the plugins available in the application, their extensio
 - **Beans**:
   - `[bean-id]`: [description]
 - **Implementation Details**:
+
+** Core Infrastructure Plugins
+
+*** config-plugin
+- **Description**: Manages application and plugin configuration settings. It provides a way to define typed settings with validation and persistence.
+- **Extension Points**:
+  - `:config/settings`: List of configuration settings. Each setting is a map with:
+    - `:name` (keyword): The unique identifier for the setting.
+    - `:type` (keyword): One of `:text`, `:integer`, `:number`, `:choice`.
+    - `:choices` (optional, sequential): Valid values for `:choice` type.
+    - `:validator` (optional, fn): A function that takes a value and returns nil if valid, or an error string if invalid.
+- **Beans**:
+  - `:config/get-setting`: A function `(fn [plugin-id setting-key])` that retrieves a setting value.
+  - `:config/set-setting`: A function `(fn [plugin-id setting-key value])` that sets a setting value after validation.
+- **Implementation Details**:
+  - Depends on `persistence-plugin` to store values.
+  - Validates values against the schema defined in the extension point before storing.
+  - Provides built-in persistence queries `:list-settings` and `:settings-count`.

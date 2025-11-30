@@ -57,7 +57,7 @@
   3. Read the file in chunks of bytes.
   4. Render the output in the standard hex dump format: Offset | Hex Bytes | ASCII representation.
 
-* TODO Document config-plugin in PLUGINS.org
+* DONE Document config-plugin in PLUGINS.org
 * TODO Document persistence-plugin in PLUGINS.org
 * TODO Document help-plugin in PLUGINS.org
 * TODO Document shell-tui in PLUGINS.org
