@@ -6,27 +6,46 @@
             [pluggable.core :refer [defplugin]]
             [clojure.string :as str]))
 
-(defn- render-file-list [nav-state screen shell-state]
+(defn- pad-str [s len]
+  (if (> (count s) len)
+    (subs s 0 len)
+    (str s (apply str (repeat (- len (count s)) " ")))))
+
+(defn- render-file-list [nav-state columns screen shell-state]
   (let [{:keys [entries selected-index scroll-offset]} @nav-state
-        {:keys [height]} (:main (shell/get-section-dimensions screen))
+        {:keys [height width]} (:main (shell/get-section-dimensions screen))
         current-scroll (or scroll-offset 0)
-        visible-entries (take height (drop current-scroll entries))]
+        visible-entries (take height (drop current-scroll entries))
+        
+        ;; Calculate column widths
+        name-width (- width (reduce + 0 (map :width columns)) (* (count columns) 1) 4)]
+    
     (shell/clear-section! screen :main)
+    
     (doseq [[i f] (map-indexed vector visible-entries)]
       (let [actual-index (+ i current-scroll)
             prefix (if (= actual-index selected-index) "> " "  ")
-            text (str prefix (:name f))]
+            
+            ;; Render name column
+            name-str (pad-str (:name f) name-width)
+            
+            ;; Render other columns
+            col-strs (map (fn [col]
+                            (pad-str ((:render col) f) (:width col)))
+                          columns)
+            
+            text (str prefix name-str " " (str/join " " col-strs))]
         (shell/write-line-in-section! screen :main text :row i)))
     screen))
 
-(defn render-main [nav-state render-view screen shell-state]
+(defn render-main [nav-state columns render-view screen shell-state]
   (let [{:keys [viewing-entry]} @nav-state]
     (if viewing-entry
       (render-view screen :main viewing-entry shell-state)
-      (render-file-list nav-state screen shell-state))))
+      (render-file-list nav-state columns screen shell-state))))
 
-(defn create-main-renderer [nav-state render-view]
-  (partial render-main nav-state render-view))
+(defn create-main-renderer [nav-state columns render-view]
+  (partial render-main nav-state columns render-view))
 
 (defn render-top-bar [nav-state screen shell-state]
   (let [{:keys [viewing-entry search-mode?]} @nav-state
@@ -172,6 +191,7 @@
    {:navigator-ui/renderer-factory
     {:constructor [create-main-renderer 
                    :navigator/state
+                   :navigator-ui/columns
                    :viewer/render-view]}
     
     :navigator-ui/top-renderer-factory

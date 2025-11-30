@@ -8,7 +8,8 @@
             [plugins.shell-tui :as shell-tui]
             [plugins.fs-local :as fs-local]
             [plugins.navigator-ui :as navigator-ui]
-            [plugins.file-viewer :as file-viewer]))
+            [plugins.file-viewer :as file-viewer]
+            [plugins.file-details :as file-details]))
 
 ;; Prevent reloading this namespace during repl refresh
 ;;(repl/disable-reload! *ns*)
@@ -27,7 +28,8 @@
                               plugins.shell-tui/plugin
                               plugins.fs-local/plugin
                               plugins.navigator-ui/plugin
-                              plugins.file-viewer/plugin]))))
+                              plugins.file-viewer/plugin
+                              plugins.file-details/plugin]))))
 
 (defn start []
   (println "Starting development system...")

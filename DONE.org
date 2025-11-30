@@ -50,3 +50,11 @@ status and the object being operated on
 
 * DONE Allow to search in the current view by pressing '/'
 In the file viewer, this will work as a narrower, as soon as I type part of a word, the file shows only files that match that word (and '..'). In the file viewer it searches inside the text and moves to the first occurrence.
+
+* DONE Add File Details Columns (Size, Permissions)
+  Enhance the file list display to show more than just the name.
+
+  1. Create `plugins.file-details`.
+  2. Define an extension point `:navigator-ui/columns` to allow plugins to add columns to the file list.
+  3. Implement columns for Size and Permissions.
+  4. Update `navigator-ui` renderer to iterate through registered columns and render them.
