@@ -1,0 +1,45 @@
+#+title:  Done
+
+* DONE Create Local Filesystem Plugin
+  We need a concrete implementation of the file system interface to actually read files from the disk.
+
+  1. Create a new namespace `plugins.fs-local`.
+  2. Implement a function `list-files [path]` that uses `clojure.java.io` to return a list of files/directories.
+  3. Define the plugin structure that registers this handler using the `:navigator/handlers` extension point defined in `plugins.file-navigator`.
+  4. Ensure the handler definition matches the `handler-schema` (id, name, handler, supports?).
+
+* DONE Create Basic Navigator UI Plugin
+  We need to visualize the file list in the main area of the TUI.
+
+  1. Create a new namespace `plugins.navigator-ui`.
+  2. Define a dependency on `shell-tui` and `file-navigator`.
+  3. Implement a `main-renderer` function that:
+     - Takes the screen and state.
+     - Retrieves the current file list (mocked or from a state atom for now).
+     - Renders the file names to the screen using `shell-tui` utilities.
+  4. Register this renderer using the `:shell-tui/main-renderer` extension point.
+
+* DONE Implement Navigation State (Current Dir, Selection)
+  1. Add state atom to `plugins.file-navigator` (current-path, entries, selected-index).
+  2. Implement `load-path!` logic to fetch files using handlers.
+  3. Initialize state with current directory.
+  4. Update `plugins.navigator-ui` to render from state.
+
+* DONE Connect Input Handling to Navigation
+  1. Add `:shell-tui/key-handler` extension point to `shell-tui`.
+  2. Implement event loop in `shell-tui` to capture keys and dispatch to handlers.
+  3. Implement key handler in `navigator-ui` to update selection state on Up/Down/j/k.
+
+* DONE Implement Directory Changing (Enter/Back)
+  1. Update `plugins.file-navigator` to handle directory navigation logic (enter child, go to parent).
+  2. Update `plugins.navigator-ui` to map Enter/Right/l to "enter" and Backspace/Left/h to "back".
+  3. Ensure `..` entry is added to file lists for parent navigation.
+
+* DONE Add File Visualization (for text files)
+  We want to see the content of the selected file in the main area or a preview pane. For now, let's implement a simple "view mode" or just replace the file list with content when a file is selected/entered.
+
+  1. Create `plugins.file-viewer`.
+  2. Define an extension point `:viewer/handlers` for different file types.
+  3. Implement a basic text viewer handler.
+  4. Update `navigator-ui` to switch to "viewer mode" when a file is "entered" (instead of doing nothing if it's not a directory).
+  5. In "viewer mode", the main renderer should delegate to the appropriate viewer handler.
