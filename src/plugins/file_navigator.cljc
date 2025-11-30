@@ -2,7 +2,8 @@
   "Core file system navigation and management plugin"
   (:require [malli.core :as m]
             [malli.error :as me]
-            [pluggable.core :refer [defplugin]]))
+            [pluggable.core :refer [defplugin]]
+            [clojure.java.io :as io]))
 
 (def handler-schema
   [:map
@@ -107,6 +108,18 @@
              :selected-index 0))
     (println "No handler for path:" path)))
 
+(defn navigate-into [state handlers]
+  (let [{:keys [entries selected-index]} @state
+        selected (get entries selected-index)]
+    (when (and selected (:dir? selected))
+      (load-path! state handlers (:path selected)))))
+
+(defn navigate-back [state handlers]
+  (let [{:keys [current-path]} @state
+        parent (.getParent (io/file current-path))]
+    (when parent
+      (load-path! state handlers parent))))
+
 (defn init-navigator [handlers]
   (let [state (atom {:current-path "."
                      :entries []
@@ -140,5 +153,15 @@
 
     :navigator/load-path!
     {:constructor [(fn [state handlers] (partial load-path! state handlers))
+                   :navigator/state
+                   :navigator/handlers]}
+    
+    :navigator/navigate-into
+    {:constructor [(fn [state handlers] (partial navigate-into state handlers))
+                   :navigator/state
+                   :navigator/handlers]}
+
+    :navigator/navigate-back
+    {:constructor [(fn [state handlers] (partial navigate-back state handlers))
                    :navigator/state
                    :navigator/handlers]}}})

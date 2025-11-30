@@ -28,6 +28,6 @@
   2. Implement event loop in `shell-tui` to capture keys and dispatch to handlers.
   3. Implement key handler in `navigator-ui` to update selection state on Up/Down/j/k.
 
-* TODO Implement Directory Changing (Enter/Back)
+* DONE Implement Directory Changing (Enter/Back)
 * TODO Add File Sorting
 * TODO Add File Filtering
