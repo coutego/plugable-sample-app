@@ -1,4 +1,4 @@
-* TODO Create Local Filesystem Plugin
+* DONE Create Local Filesystem Plugin
   We need a concrete implementation of the file system interface to actually read files from the disk.
   
   1. Create a new namespace `plugins.fs-local`.
