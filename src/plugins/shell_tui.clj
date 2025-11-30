@@ -98,16 +98,18 @@
 ;; Screen manager state
 (defn create-screen-manager []
   {:screen (atom nil)
-   :state (atom {:scroll-offset 0})})
+   :state (atom {:scroll-offset 0 :running? true})})
 
 ;; Screen lifecycle functions  
 (defn start-app! [manager]
   (let [screen (s/get-screen :swing)]
     (s/start screen)
     (reset! (:screen manager) screen)
+    (swap! (:state manager) assoc :running? true)
     manager))
 
 (defn stop-app! [manager]
+  (swap! (:state manager) assoc :running? false)
   (when-let [screen @(:screen manager)]
     (s/stop screen)
     (reset! (:screen manager) nil))
@@ -118,20 +120,33 @@
   (let [screen @(:screen manager)]
     (render-fn @(:state manager))
     (loop []
-      (let [key (s/get-key-blocking screen)
-            ;; Try to find a handler that consumes the key
-            consumed? (some #(= :consumed (% key)) key-handlers)]
-        
-        (if consumed?
-          (do
-            (render-fn @(:state manager))
-            (recur))
-          (when (not= key \q)
-            (render-fn @(:state manager))
-            (recur))))))
+      (when (:running? @(:state manager))
+        (let [key (s/get-key-blocking screen)
+              ;; Try to find a handler that consumes the key
+              consumed? (some #(= :consumed (% key)) key-handlers)]
+          
+          (if (:running? @(:state manager))
+            (if consumed?
+              (do
+                (render-fn @(:state manager))
+                (recur))
+              (if (= key \q)
+                (stop-app! manager) ;; Global quit if not consumed
+                (do
+                  (render-fn @(:state manager))
+                  (recur))))
+            nil))))) ;; Exit loop if not running
   (println "Shell TUI: Exiting main loop")
-  (stop-app! manager)
+  ;; Ensure stopped if loop exited by other means
+  (when (:running? @(:state manager))
+    (stop-app! manager))
   manager)
+
+;; Command factories
+(defn create-quit-command [manager]
+  {:id :shell-tui/quit
+   :name "Quit Application"
+   :action #(stop-app! manager)})
 
 ;; Plugin definition
 (def plugin
@@ -189,7 +204,12 @@
                    :shell-tui/screen-manager
                    :shell-tui/render
                    :shell-tui/start-app!
-                   :shell-tui/key-handlers]}}})
+                   :shell-tui/key-handlers]}
+    
+    :shell-tui/quit-command
+    {:constructor [create-quit-command :shell-tui/screen-manager]}}
+   
+   :shell/commands [:shell-tui/quit-command]})
 
 ;; Utility functions for other plugins to use
 (defn clear-section!
