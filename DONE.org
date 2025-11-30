@@ -74,3 +74,11 @@ In the file viewer, this will work as a narrower, as soon as I type part of a wo
   3. Implement a UI overlay (popup) in `shell-tui` that lists available commands.
   4. Add fuzzy search to filter commands.
   5. Bind a global key (e.g., Ctrl+P or Space) to open the palette.
+
+* DONE Add Syntax Highlighting Viewer
+  Make the text viewer prettier and more useful for code.
+
+  1. Create `plugins.syntax-highlighter`.
+  2. Implement a viewer handler that detects file extensions (.clj, .json, .md, etc.).
+  3. Use regex or a library to tokenize the content.
+  4. Render the content using Lanterna's color capabilities (foreground colors) based on tokens.

@@ -1,11 +1,3 @@
-* TODO Add Syntax Highlighting Viewer
-  Make the text viewer prettier and more useful for code.
-
-  1. Create `plugins.syntax-highlighter`.
-  2. Implement a viewer handler that detects file extensions (.clj, .json, .md, etc.).
-  3. Use regex or a library to tokenize the content.
-  4. Render the content using Lanterna's color capabilities (foreground colors) based on tokens.
-
 * TODO Add Structured Data Navigator (JSON/EDN)
   View structured data files as a navigable tree instead of raw text.
 
