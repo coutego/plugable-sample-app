@@ -15,3 +15,44 @@
   3. Add state to `file-navigator` to track active filters.
   4. Update `load-path!` to apply filters.
   5. Add UI to input filter string (might need a text input widget in `shell-tui` first).
+
+* TODO Add Syntax Highlighting Viewer
+  Make the text viewer prettier and more useful for code.
+  
+  1. Create `plugins.syntax-highlighter`.
+  2. Implement a viewer handler that detects file extensions (.clj, .json, .md, etc.).
+  3. Use regex or a library to tokenize the content.
+  4. Render the content using Lanterna's color capabilities (foreground colors) based on tokens.
+
+* TODO Add Structured Data Navigator (JSON/EDN)
+  View structured data files as a navigable tree instead of raw text.
+  
+  1. Create `plugins.data-navigator`.
+  2. Implement a viewer handler for .json and .edn files.
+  3. Parse the file content into Clojure data structures.
+  4. Render a tree view where keys/indices can be expanded or collapsed using Enter/Right/Left.
+
+* TODO Add Disk Usage Analyzer
+  Visualize space usage in the current directory.
+  
+  1. Create `plugins.disk-usage`.
+  2. Implement a recursive scanner to calculate directory sizes.
+  3. Create a new "mode" or view in the navigator to show a sorted list or bar chart of space usage.
+  4. Allow drilling down into directories to see their usage breakdown.
+
+* TODO Add Command Palette
+  A discoverable way to execute actions without remembering all key bindings.
+  
+  1. Create `plugins.command-palette`.
+  2. Define an extension point `:shell/commands` for plugins to register named actions.
+  3. Implement a UI overlay (popup) in `shell-tui` that lists available commands.
+  4. Add fuzzy search to filter commands.
+  5. Bind a global key (e.g., Ctrl+P or Space) to open the palette.
+
+* TODO Add Hex Viewer
+  View binary files in a readable format.
+  
+  1. Create `plugins.hex-viewer`.
+  2. Implement a viewer handler that supports binary files (or all files).
+  3. Read the file in chunks of bytes.
+  4. Render the output in the standard hex dump format: Offset | Hex Bytes | ASCII representation.
