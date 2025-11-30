@@ -316,3 +316,27 @@ This document describes the plugins available in the application, their extensio
   - **Handler**: Implements `list-files` using `clojure.java.io`. It converts `java.io.File` objects into the standard map format expected by the navigator (`:name`, `:path`, `:dir?`, `:size`, `:last-modified`).
   - **Support Check**: The `supports?` function returns true for any string path that doesn't look like a URL (e.g., doesn't start with `http://`, `ftp://`, etc.) or starts with `file://`.
   - **Formatting**: It appends a trailing slash `/` to directory names to visually distinguish them in the UI.
+
+* file-viewer
+- **Description**:
+  The File Viewer plugin provides a mechanism to view the content of files. It defines an extension point for registering viewers for different file types and includes a default text viewer.
+
+- **Extension Points**:
+  - `:viewer/handlers`:
+    Registers handlers for viewing specific types of files.
+
+    **Schema**:
+    - `:id` (keyword): Unique identifier.
+    - `:name` (string): Display name.
+    - `:supports?` (fn): Predicate `(fn [entry])` returning true if this handler can view the file entry.
+    - `:render` (fn): Function `(fn [screen section entry shell-state])` that renders the file content to the specified screen section.
+
+- **Beans**:
+  - `:viewer/render-view`:
+    A function that selects the appropriate viewer for a file entry and renders it.
+    - **Signature**: `(fn [screen section entry shell-state])`
+    - **Logic**: It iterates through registered handlers, picks the first one that supports the entry, and calls its render function. If no specific handler is found, it falls back to the default text viewer.
+
+- **Implementation Details**:
+  - **Default Viewer**: Includes a `text-viewer` that reads the file content using `slurp` and renders it line by line, respecting the scroll offset from `shell-state`.
+  - **Error Handling**: The default viewer catches exceptions during file reading (e.g., binary files, permission errors) and displays a simple error message.
