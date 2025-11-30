@@ -34,6 +34,10 @@
 (defn make-renderers-map [top main bottom]
   {:top top :main main :bottom bottom})
 
+(defn collect-handlers [& handlers]
+  (println "DEBUG: collect-handlers received:" handlers)
+  (vec handlers))
+
 ;; Extension point handlers
 (defn- update-renderer [db section renderer]
   (let [idx (case section
@@ -59,7 +63,9 @@
 
 (defn- process-key-handler [db values]
   (if (seq values)
-    (assoc-in db [:beans :shell-tui/key-handlers :constructor 1] values)
+    ;; We construct a vector call: [collect-handlers :handler1 :handler2 ...]
+    ;; This ensures injectable resolves the keywords to their beans
+    (assoc-in db [:beans :shell-tui/key-handlers :constructor] (into [collect-handlers] values))
     db))
 
 ;; Main rendering function
@@ -156,7 +162,7 @@
                   :shell-tui/renderers]}
     
     :shell-tui/key-handlers
-    {:constructor [identity []]}
+    {:constructor [collect-handlers]}
     
     :shell-tui/main
     {:constructor [main-loop
