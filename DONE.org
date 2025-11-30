@@ -1,8 +1,6 @@
-#+title:  Done
-
 * DONE Create Local Filesystem Plugin
   We need a concrete implementation of the file system interface to actually read files from the disk.
-
+  
   1. Create a new namespace `plugins.fs-local`.
   2. Implement a function `list-files [path]` that uses `clojure.java.io` to return a list of files/directories.
   3. Define the plugin structure that registers this handler using the `:navigator/handlers` extension point defined in `plugins.file-navigator`.
@@ -10,7 +8,7 @@
 
 * DONE Create Basic Navigator UI Plugin
   We need to visualize the file list in the main area of the TUI.
-
+  
   1. Create a new namespace `plugins.navigator-ui`.
   2. Define a dependency on `shell-tui` and `file-navigator`.
   3. Implement a `main-renderer` function that:
@@ -37,9 +35,15 @@
 
 * DONE Add File Visualization (for text files)
   We want to see the content of the selected file in the main area or a preview pane. For now, let's implement a simple "view mode" or just replace the file list with content when a file is selected/entered.
-
+  
   1. Create `plugins.file-viewer`.
   2. Define an extension point `:viewer/handlers` for different file types.
   3. Implement a basic text viewer handler.
   4. Update `navigator-ui` to switch to "viewer mode" when a file is "entered" (instead of doing nothing if it's not a directory).
   5. In "viewer mode", the main renderer should delegate to the appropriate viewer handler.
+
+* DONE Replace the top and bottom renderers for something useful
+For the top we could have some 'menu' (for the time being, just some indication
+of tools to use and what they do?) For the bottom we could have the typical
+footer of text editors like Emacs or vim that provide some inforamtion abotu
+status and the object being operated on
