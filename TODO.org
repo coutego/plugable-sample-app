@@ -66,4 +66,4 @@
 * DONE Document fs-local-plugin in PLUGINS.org
 * DONE Document file-viewer in PLUGINS.org
 * DONE Document file-details in PLUGINS.org
-* TODO Document git-status in PLUGINS.org
+* DONE Document git-status in PLUGINS.org

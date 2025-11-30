@@ -364,3 +364,18 @@ This document describes the plugins available in the application, their extensio
     - **Size**: Formats the file size in bytes, KB, MB, or GB. Displays `<DIR>` for directories.
     - **Permissions**: Displays POSIX file permissions (e.g., `rwxr-xr-x`) using `java.nio.file.Files`.
   - **Aggregation**: The plugin collects columns from all other plugins and removes duplicates based on ID, preserving the registration order.
+
+* git-status
+- **Description**:
+  The Git Status plugin integrates git repository information into the file navigator. It adds a column to the file list showing the git status (e.g., modified, untracked) of files within a git repository.
+
+- **Extension Points**:
+  - None defined directly. It consumes the `:navigator-ui/columns` extension point from `file-details`.
+
+- **Beans**:
+  - None exposed directly. It registers a column definition via the extension point.
+
+- **Implementation Details**:
+  - **Git Detection**: It recursively checks parent directories for a `.git` folder to determine the git root. It caches this information to avoid repeated disk I/O.
+  - **Status Retrieval**: It uses `git status --porcelain` to get a machine-readable status of the repository. The result is parsed and cached for a short duration (2 seconds) to balance performance and freshness.
+  - **Column Rendering**: It registers a "Git" column that displays the 2-character status code (e.g., `M `, `??`, `A `) for each file. If a file is unmodified or not in a git repo, it displays empty space.
