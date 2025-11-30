@@ -27,13 +27,13 @@
                              [pluggable-injectable/injectable-plugin
                               plugins.persistence/plugin
                               plugins.config/plugin
+                              plugins.command-palette/plugin ;; Must be loaded before plugins that use :shell/commands
                               plugins.shell-tui/plugin
                               plugins.fs-local/plugin
                               plugins.navigator-ui/plugin
                               plugins.file-viewer/plugin
                               plugins.file-details/plugin
-                              plugins.git-status/plugin
-                              plugins.command-palette/plugin]))))
+                              plugins.git-status/plugin]))))
 
 (defn start []
   (println "Starting development system...")
