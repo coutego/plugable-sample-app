@@ -4,6 +4,7 @@
             [malli.error :as me]
             [pluggable.core :refer [defplugin]]
             [plugins.shell-tui :as shell]
+            [lanterna.screen :as s]
             [clojure.string :as str]))
 
 (def command-schema
@@ -55,17 +56,17 @@
       ;; Draw box background
       (doseq [r (range box-height)
               c (range box-width)]
-        (shell/s/put-string screen (+ x c) (+ y r) " " {:bg :cyan}))
+        (s/put-string screen (+ x c) (+ y r) " " {:bg :cyan}))
       
       ;; Draw input line
-      (shell/s/put-string screen (+ x 1) (+ y 1) (str "> " query) {:bg :cyan :fg :white :styles #{:bold}})
+      (s/put-string screen (+ x 1) (+ y 1) (str "> " query) {:bg :cyan :fg :white :styles #{:bold}})
       
       ;; Draw commands
       (doseq [[i cmd] (map-indexed vector visible-cmds)]
         (let [selected? (= i selected-index)
               bg (if selected? :white :cyan)
               fg (if selected? :black :white)]
-          (shell/s/put-string screen (+ x 1) (+ y 2 i) 
+          (s/put-string screen (+ x 1) (+ y 2 i) 
                               (str (if selected? "> " "  ") (:name cmd)) 
                               {:bg bg :fg fg}))))
     screen))
