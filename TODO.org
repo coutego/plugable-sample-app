@@ -1,3 +1,76 @@
-* TODO Add File visualization (for text files)
+* DONE Create Local Filesystem Plugin
+  We need a concrete implementation of the file system interface to actually read files from the disk.
+  
+  1. Create a new namespace `plugins.fs-local`.
+  2. Implement a function `list-files [path]` that uses `clojure.java.io` to return a list of files/directories.
+  3. Define the plugin structure that registers this handler using the `:navigator/handlers` extension point defined in `plugins.file-navigator`.
+  4. Ensure the handler definition matches the `handler-schema` (id, name, handler, supports?).
+
+* DONE Create Basic Navigator UI Plugin
+  We need to visualize the file list in the main area of the TUI.
+  
+  1. Create a new namespace `plugins.navigator-ui`.
+  2. Define a dependency on `shell-tui` and `file-navigator`.
+  3. Implement a `main-renderer` function that:
+     - Takes the screen and state.
+     - Retrieves the current file list (mocked or from a state atom for now).
+     - Renders the file names to the screen using `shell-tui` utilities.
+  4. Register this renderer using the `:shell-tui/main-renderer` extension point.
+
+* DONE Implement Navigation State (Current Dir, Selection)
+  1. Add state atom to `plugins.file-navigator` (current-path, entries, selected-index).
+  2. Implement `load-path!` logic to fetch files using handlers.
+  3. Initialize state with current directory.
+  4. Update `plugins.navigator-ui` to render from state.
+
+* DONE Connect Input Handling to Navigation
+  1. Add `:shell-tui/key-handler` extension point to `shell-tui`.
+  2. Implement event loop in `shell-tui` to capture keys and dispatch to handlers.
+  3. Implement key handler in `navigator-ui` to update selection state on Up/Down/j/k.
+
+* DONE Implement Directory Changing (Enter/Back)
+  1. Update `plugins.file-navigator` to handle directory navigation logic (enter child, go to parent).
+  2. Update `plugins.navigator-ui` to map Enter/Right/l to "enter" and Backspace/Left/h to "back".
+  3. Ensure `..` entry is added to file lists for parent navigation.
+
+* TODO Add File Visualization (for text files)
+  We want to see the content of the selected file in the main area or a preview pane. For now, let's implement a simple "view mode" or just replace the file list with content when a file is selected/entered.
+  
+  1. Create `plugins.file-viewer`.
+  2. Define an extension point `:viewer/handlers` for different file types.
+  3. Implement a basic text viewer handler.
+  4. Update `navigator-ui` to switch to "viewer mode" when a file is "entered" (instead of doing nothing if it's not a directory).
+  5. In "viewer mode", the main renderer should delegate to the appropriate viewer handler.
+
 * TODO Add File Sorting
+  Allow the user to sort the file list by different criteria (name, size, date).
+  
+  1. Define `:navigator/sorters` extension point in `file-navigator` (already done in schema).
+  2. Implement sorters for Name, Size, and Modified Date.
+  3. Add state to `file-navigator` to track the current active sorter.
+  4. Update `load-path!` to apply the current sorter.
+  5. Add key bindings in `navigator-ui` to cycle through sorters (e.g., 's').
+
 * TODO Add File Filtering
+  Allow the user to filter the file list (e.g., show only .clj files).
+  
+  1. Define `:navigator/filters` extension point.
+  2. Implement a basic filter (e.g., by extension or regex).
+  3. Add state to `file-navigator` to track active filters.
+  4. Update `load-path!` to apply filters.
+  5. Add UI to input filter string (might need a text input widget in `shell-tui` first).
+
+* TODO Add File Details Columns (Size, Permissions)
+  Enhance the file list display to show more than just the name.
+  
+  1. Create `plugins.file-details`.
+  2. Define an extension point `:navigator-ui/columns` to allow plugins to add columns to the file list.
+  3. Implement columns for Size and Permissions.
+  4. Update `navigator-ui` renderer to iterate through registered columns and render them.
+
+* TODO Add Git Status Integration
+  Show git status indicators next to files.
+  
+  1. Create `plugins.git-status`.
+  2. Implement logic to check git status for files in the current directory (using `clj-jgit` or shell command).
+  3. Register a column provider (using the extension point from the previous task) or a "decorator" for the name column to show status icons (M, A, ?, etc.).
