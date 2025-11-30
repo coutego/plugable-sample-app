@@ -301,3 +301,18 @@ This document describes the plugins available in the application, their extensio
   - **Modes**: It handles switching between "Browser Mode" (list of files), "Viewer Mode" (file content), and "Search Mode" (filtering input) by checking the `:navigator/state`.
   - **Scrolling**: It implements smart scrolling logic to keep the selected item visible in the list view.
   - **Columns**: It uses the `:navigator-ui/columns` bean (provided by `file-details` plugin) to render file information in a tabular format.
+
+* fs-local-plugin
+- **Description**:
+  The Local Filesystem Plugin provides a concrete implementation of a file system handler for the local disk. It allows the `file-navigator` to browse files and directories on the machine where the application is running.
+
+- **Extension Points**:
+  - None defined directly. It consumes the `:navigator/handlers` extension point from `file-navigator`.
+
+- **Beans**:
+  - None exposed directly. It registers a handler map via the extension point.
+
+- **Implementation Details**:
+  - **Handler**: Implements `list-files` using `clojure.java.io`. It converts `java.io.File` objects into the standard map format expected by the navigator (`:name`, `:path`, `:dir?`, `:size`, `:last-modified`).
+  - **Support Check**: The `supports?` function returns true for any string path that doesn't look like a URL (e.g., doesn't start with `http://`, `ftp://`, etc.) or starts with `file://`.
+  - **Formatting**: It appends a trailing slash `/` to directory names to visually distinguish them in the UI.

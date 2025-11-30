@@ -63,7 +63,7 @@
 * DONE Document shell-tui in PLUGINS.org
 * DONE Document file-navigator in PLUGINS.org
 * DONE Document navigator-ui in PLUGINS.org
-* TODO Document fs-local-plugin in PLUGINS.org
+* DONE Document fs-local-plugin in PLUGINS.org
 * TODO Document file-viewer in PLUGINS.org
 * TODO Document file-details in PLUGINS.org
 * TODO Document git-status in PLUGINS.org
