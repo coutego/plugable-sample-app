@@ -27,8 +27,8 @@
                              [pluggable-injectable/injectable-plugin
                               plugins.persistence/plugin
                               plugins.config/plugin
-                              plugins.command-palette/plugin ;; Must be loaded before plugins that use :shell/commands
                               plugins.shell-tui/plugin
+                              plugins.command-palette/plugin ;; Loaded after shell-tui (uses key-handler) but before others (defines commands)
                               plugins.fs-local/plugin
                               plugins.navigator-ui/plugin
                               plugins.file-viewer/plugin
