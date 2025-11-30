@@ -58,3 +58,10 @@ In the file viewer, this will work as a narrower, as soon as I type part of a wo
   2. Define an extension point `:navigator-ui/columns` to allow plugins to add columns to the file list.
   3. Implement columns for Size and Permissions.
   4. Update `navigator-ui` renderer to iterate through registered columns and render them.
+
+* DONE Add Git Status Integration
+  Show git status indicators next to files.
+
+  1. Create `plugins.git-status`.
+  2. Implement logic to check git status for files in the current directory (using `clj-jgit` or shell command).
+  3. Register a column provider (using the extension point from the previous task) or a "decorator" for the name column to show status icons (M, A, ?, etc.).
