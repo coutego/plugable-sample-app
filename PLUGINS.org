@@ -267,3 +267,33 @@ This document describes the plugins available in the application, their extensio
   - **Handler Selection**: When loading a path, it iterates through registered handlers and picks the first one where `supports?` returns true.
   - **State Management**: It uses a single atom for state, ensuring UI consistency.
   - **Virtual Entries**: It automatically adds a `..` entry for parent directory navigation.
+
+* navigator-ui
+- **Description**:
+  The Navigator UI plugin connects the `file-navigator` logic with the `shell-tui` display. It provides the actual visual representation of the file list, the top/bottom bars, and handles keyboard input for navigation. It acts as the "view" and "controller" for the file navigator "model".
+
+- **Extension Points**:
+  - None defined directly. It consumes extension points from `shell-tui` and `file-navigator`.
+
+- **Beans**:
+  - `:navigator-ui/renderer-factory`:
+    Creates the main content renderer function. It composes the file list view and the file viewer (when in viewing mode).
+    - **Dependencies**: `:navigator/state`, `:navigator-ui/columns`, `:viewer/render-view`.
+
+  - `:navigator-ui/top-renderer-factory`:
+    Creates the top bar renderer function. Displays context-sensitive help and status (e.g., "Browser Mode", "Viewer Mode", "Search Mode").
+    - **Dependencies**: `:navigator/state`.
+
+  - `:navigator-ui/bottom-renderer-factory`:
+    Creates the bottom bar renderer function. Displays current path, selected file info, or search query.
+    - **Dependencies**: `:navigator/state`.
+
+  - `:navigator-ui/key-handler-factory`:
+    Creates the key handler function. Maps keyboard inputs to navigation actions (up/down, enter/back, search).
+    - **Dependencies**: `:navigator/state`, `:navigator/navigate-into`, `:navigator/navigate-back`, `:navigator/update-filter!`, `:shell-tui/screen-manager`.
+
+- **Implementation Details**:
+  - **Integration**: It registers its renderers and key handler with the `shell-tui` plugin via the `:shell-tui/main-renderer`, `:shell-tui/top-renderer`, `:shell-tui/bottom-renderer`, and `:shell-tui/key-handler` extension points.
+  - **Modes**: It handles switching between "Browser Mode" (list of files), "Viewer Mode" (file content), and "Search Mode" (filtering input) by checking the `:navigator/state`.
+  - **Scrolling**: It implements smart scrolling logic to keep the selected item visible in the list view.
+  - **Columns**: It uses the `:navigator-ui/columns` bean (provided by `file-details` plugin) to render file information in a tabular format.
