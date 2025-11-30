@@ -87,20 +87,16 @@
    :extensions
    [{:key :navigator/handlers
      :handler process-handlers
-     :doc "List of filesystem handlers (local, network, virtual)"
-     :spec [:sequential handler-schema]}
+     :doc "List of filesystem handlers (local, network, virtual)"}
 
     {:key :navigator/actions
      :handler process-actions
-     :doc "List of file/directory actions"
-     :spec [:sequential action-schema]}
+     :doc "List of file/directory actions"}
 
     {:key :navigator/filters
      :handler process-filters
-     :doc "List of file filtering rules"
-     :spec [:sequential filter-schema]}
+     :doc "List of file filtering rules"}
 
     {:key :navigator/sorters
      :handler process-sorters
-     :doc "List of custom sorting definitions"
-     :spec [:sequential sorter-schema]}]})
+     :doc "List of custom sorting definitions"}]})

@@ -44,19 +44,35 @@
                              all-categories)]
     (assoc db :help/categories categories-map)))
 
+(defn- process-help-topics [db topics-lists]
+  (let [all-topics (apply concat topics-lists)
+        _ (validate-topics all-topics)
+        topics-map (reduce (fn [acc topic]
+                           (assoc acc (:id topic) topic))
+                         {}
+                         all-topics)]
+    (assoc db :help/topics topics-map)))
+
+(defn- process-help-categories [db categories-lists]
+  (let [all-categories (apply concat categories-lists)
+        _ (validate-categories all-categories)
+        categories-map (reduce (fn [acc category]
+                               (assoc acc (:id category) category))
+                             {}
+                             all-categories)]
+    (assoc db :help/categories categories-map)))
+
 (def plugin
   {:id :help-plugin
 
    :extensions
    [{:key :help/topics
      :handler process-help-topics
-     :doc "List of help topics with content and metadata"
-     :spec [:sequential help-topic-schema]}
+     :doc "List of help topics with content and metadata"}
     
     {:key :help/categories
      :handler process-help-categories  
-     :doc "List of help category definitions"
-     :spec [:sequential help-category-schema]}]
+     :doc "List of help category definitions"}]
 
    :help/topics
    [{:id :help/overview
