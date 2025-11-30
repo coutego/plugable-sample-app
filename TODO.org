@@ -1,12 +1,3 @@
-* TODO Add Command Palette
-  A discoverable way to execute actions without remembering all key bindings.
-
-  1. Create `plugins.command-palette`.
-  2. Define an extension point `:shell/commands` for plugins to register named actions.
-  3. Implement a UI overlay (popup) in `shell-tui` that lists available commands.
-  4. Add fuzzy search to filter commands.
-  5. Bind a global key (e.g., Ctrl+P or SPC - better both) to open the palette.
-
 * TODO Add Syntax Highlighting Viewer
   Make the text viewer prettier and more useful for code.
 

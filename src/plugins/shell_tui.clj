@@ -31,8 +31,8 @@
     (s/put-string screen x y (str "(bottom renderer)" (apply str (repeat (- width 17) " "))))
     screen))
 
-(defn make-renderers-map [top main bottom]
-  {:top top :main main :bottom bottom})
+(defn make-renderers-map [top main bottom overlay]
+  {:top top :main main :bottom bottom :overlay overlay})
 
 (defn collect-handlers [& handlers]
   (vec handlers))
@@ -42,7 +42,8 @@
   (let [idx (case section
               :top 1
               :main 2
-              :bottom 3)]
+              :bottom 3
+              :overlay 4)]
     (assoc-in db [:beans :shell-tui/renderers :constructor idx] renderer)))
 
 (defn- process-top-renderer [db values]
@@ -60,6 +61,11 @@
     (update-renderer db :bottom (last values))
     db))
 
+(defn- process-overlay-renderer [db values]
+  (if (seq values)
+    (update-renderer db :overlay (last values))
+    db))
+
 (defn- process-key-handler [db values]
   (if (seq values)
     ;; We construct a vector call: [collect-handlers :handler1 :handler2 ...]
@@ -72,7 +78,7 @@
   "Main render function that composes all sections"
   [manager state renderers]
   (if-let [screen @(:screen manager)]
-    (let [{:keys [top main bottom]} renderers]
+    (let [{:keys [top main bottom overlay]} renderers]
       (s/clear screen)
 
       ;; Render each section
@@ -80,6 +86,10 @@
           (top state)
           (main state)
           (bottom state))
+
+      ;; Render overlay if present
+      (when overlay
+        (overlay screen state))
 
       ;; Actually update the screen
       (s/redraw screen))
@@ -135,6 +145,10 @@
      :handler process-bottom-renderer
      :doc "Function that renders the bottom bar (1 line). Takes [screen state] as args."}
     
+    {:key :shell-tui/overlay-renderer
+     :handler process-overlay-renderer
+     :doc "Function that renders an overlay on top of the screen. Takes [screen state] as args."}
+    
     {:key :shell-tui/key-handler
      :handler process-key-handler
      :doc "Function that handles key events. Takes [key] as arg."}]
@@ -153,7 +167,8 @@
     {:constructor [make-renderers-map
                    default-top-renderer
                    default-main-renderer
-                   default-bottom-renderer]}
+                   default-bottom-renderer
+                   nil]} ;; Default overlay is nil
 
     :shell-tui/render 
     {:constructor [render-shell! 

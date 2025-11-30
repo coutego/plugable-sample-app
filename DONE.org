@@ -65,3 +65,12 @@ In the file viewer, this will work as a narrower, as soon as I type part of a wo
   1. Create `plugins.git-status`.
   2. Implement logic to check git status for files in the current directory (using `clj-jgit` or shell command).
   3. Register a column provider (using the extension point from the previous task) or a "decorator" for the name column to show status icons (M, A, ?, etc.).
+
+* DONE Add Command Palette
+  A discoverable way to execute actions without remembering all key bindings.
+
+  1. Create `plugins.command-palette`.
+  2. Define an extension point `:shell/commands` for plugins to register named actions.
+  3. Implement a UI overlay (popup) in `shell-tui` that lists available commands.
+  4. Add fuzzy search to filter commands.
+  5. Bind a global key (e.g., Ctrl+P or Space) to open the palette.

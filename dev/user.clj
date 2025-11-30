@@ -10,7 +10,8 @@
             [plugins.navigator-ui :as navigator-ui]
             [plugins.file-viewer :as file-viewer]
             [plugins.file-details :as file-details]
-            [plugins.git-status :as git-status]))
+            [plugins.git-status :as git-status]
+            [plugins.command-palette :as command-palette]))
 
 ;; Prevent reloading this namespace during repl refresh
 ;;(repl/disable-reload! *ns*)
@@ -31,7 +32,8 @@
                               plugins.navigator-ui/plugin
                               plugins.file-viewer/plugin
                               plugins.file-details/plugin
-                              plugins.git-status/plugin]))))
+                              plugins.git-status/plugin
+                              plugins.command-palette/plugin]))))
 
 (defn start []
   (println "Starting development system...")
