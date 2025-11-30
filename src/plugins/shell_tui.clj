@@ -32,19 +32,24 @@
     screen))
 
 ;; Extension point handlers
-(defn- renderer-handler [db values]
-  (if (empty? values)
-    db
-    (assoc db :renderer (last values))))
+(defn- update-renderer [db section renderer]
+  (update-in db [:beans :shell-tui/render :constructor 3]
+             assoc section renderer))
 
 (defn- process-top-renderer [db values]
-  (renderer-handler db values))
+  (if (seq values)
+    (update-renderer db :top (last values))
+    db))
 
 (defn- process-main-renderer [db values]
-  (renderer-handler db values))
+  (if (seq values)
+    (update-renderer db :main (last values))
+    db))
 
 (defn- process-bottom-renderer [db values]
-  (renderer-handler db values))
+  (if (seq values)
+    (update-renderer db :bottom (last values))
+    db))
 
 ;; Main rendering function
 (defn render-shell!
