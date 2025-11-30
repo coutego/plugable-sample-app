@@ -1,25 +1,14 @@
-* Plugin Documentation
+#+TITLE: Plugin Documentation
 This document describes the plugins available in the application, their extension points, beans, and implementation details.
 
-** Template
-*** [Plugin ID]
-- **Description**:
-- **Extension Points**:
-  - `[key]`: [doc]
-- **Beans**:
-  - `[bean-id]`: [description]
-- **Implementation Details**:
-
-** Core Infrastructure Plugins
-
-*** config-plugin
+* config-plugin
 - **Description**:
   The Configuration Plugin serves as the central registry and manager for application settings. It allows other plugins to define their configuration requirements declaratively. Instead of plugins managing their own configuration files or state atoms, they register settings with this plugin. This ensures a consistent way to store, retrieve, and validate user preferences across the entire application.
 
 - **Extension Points**:
   - `:config/settings`:
     This extension point allows plugins to register their configuration options. It expects a list of setting definitions.
-    
+
     **Schema**:
     Each setting is a map containing:
     - `:name` (keyword, required): The unique identifier for the setting (e.g., `:theme`, `:max-items`).
@@ -66,14 +55,14 @@ This document describes the plugins available in the application, their extensio
   - **Validation**: It uses Malli schemas internally to validate the structure of the setting definitions themselves, ensuring plugins don't register malformed settings.
   - **Queries**: It registers specific queries (`:list-settings`, `:settings-count`) with the persistence layer to allow introspection of the configuration state.
 
-*** persistence-plugin
+* persistence-plugin
 - **Description**:
   The Persistence Plugin provides a unified key-value storage mechanism for all other plugins. It abstracts the underlying storage implementation (currently an in-memory atom, but could be a file or database) and provides namespacing per plugin to prevent collisions. It also includes a query system that allows plugins to expose read-only views of their stored data.
 
 - **Extension Points**:
   - `:persistence/queries`:
     Allows plugins to define named queries that can be executed against the storage. This is useful for exposing aggregated data or specific views without exposing the raw storage structure.
-    
+
     **Schema**:
     Each query definition is a map containing:
     - `:name` (keyword, required): The unique identifier for the query.
