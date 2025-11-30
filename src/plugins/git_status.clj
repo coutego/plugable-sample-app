@@ -32,6 +32,7 @@
         (if (zero? exit)
           (let [data (into {}
                            (for [line (str/split-lines out)
+                                 :when (>= (count line) 3)
                                  :let [status (subs line 0 2)
                                        rel-path (subs line 3)
                                        abs-path (.getAbsolutePath (io/file git-root rel-path))]]
