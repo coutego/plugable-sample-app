@@ -17,7 +17,12 @@
      - Renders the file names to the screen using `shell-tui` utilities.
   4. Register this renderer using the `:shell-tui/main-renderer` extension point.
 
-* TODO Implement Navigation State (Current Dir, Selection)
+* DONE Implement Navigation State (Current Dir, Selection)
+  1. Add state atom to `plugins.file-navigator` (current-path, entries, selected-index).
+  2. Implement `load-path!` logic to fetch files using handlers.
+  3. Initialize state with current directory.
+  4. Update `plugins.navigator-ui` to render from state.
+
 * TODO Connect Input Handling to Navigation
 * TODO Implement Directory Changing (Enter/Back)
 * TODO Add File Sorting

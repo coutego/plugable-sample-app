@@ -1,7 +1,8 @@
 (ns plugins.file-navigator
   "Core file system navigation and management plugin"
   (:require [malli.core :as m]
-            [malli.error :as me]))
+            [malli.error :as me]
+            [pluggable.core :refer [defplugin]]))
 
 (def handler-schema
   [:map
@@ -81,6 +82,30 @@
                           all-sorters)]
     (assoc db :navigator/sorters sorters-map)))
 
+;; State management
+
+(defn get-handler [handlers path]
+  (some (fn [[_ handler]]
+          (when ((:supports? handler) path)
+            handler))
+        handlers))
+
+(defn load-path! [state handlers path]
+  (if-let [handler (get-handler handlers path)]
+    (let [files ((:handler handler) path)]
+      (swap! state assoc
+             :current-path path
+             :entries (vec (sort-by :name files))
+             :selected-index 0))
+    (println "No handler for path:" path)))
+
+(defn init-navigator [handlers]
+  (let [state (atom {:current-path "."
+                     :entries []
+                     :selected-index 0})]
+    (load-path! state handlers ".")
+    state))
+
 (def plugin
   {:id :file-navigator
 
@@ -99,4 +124,13 @@
 
     {:key :navigator/sorters
      :handler process-sorters
-     :doc "List of custom sorting definitions"}]})
+     :doc "List of custom sorting definitions"}]
+   
+   :beans
+   {:navigator/state
+    {:constructor [init-navigator :navigator/handlers]}
+
+    :navigator/load-path!
+    {:constructor [(fn [state handlers] (partial load-path! state handlers))
+                   :navigator/state
+                   :navigator/handlers]}}})
