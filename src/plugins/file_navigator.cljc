@@ -101,10 +101,15 @@
 
 (defn load-path! [state handlers path]
   (if-let [handler (get-handler handlers path)]
-    (let [files ((:handler handler) path)]
+    (let [files ((:handler handler) path)
+          sorted-files (sort-by :name files)
+          parent (.getParent (io/file path))
+          entries (if parent
+                    (into [{:name "../" :path parent :dir? true :size 0 :last-modified 0}] sorted-files)
+                    (vec sorted-files))]
       (swap! state assoc
              :current-path path
-             :entries (vec (sort-by :name files))
+             :entries entries
              :selected-index 0))
     (println "No handler for path:" path)))
 
@@ -121,10 +126,11 @@
       (load-path! state handlers parent))))
 
 (defn init-navigator [handlers]
-  (let [state (atom {:current-path "."
+  (let [start-path (.getCanonicalPath (io/file "."))
+        state (atom {:current-path start-path
                      :entries []
                      :selected-index 0})]
-    (load-path! state handlers ".")
+    (load-path! state handlers start-path)
     state))
 
 (def plugin

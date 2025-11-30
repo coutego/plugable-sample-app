@@ -5,11 +5,13 @@
             [plugins.file-navigator :as nav]))
 
 (defn- file->map [f]
-  {:name (.getName f)
-   :path (.getAbsolutePath f)
-   :dir? (.isDirectory f)
-   :size (.length f)
-   :last-modified (.lastModified f)})
+  (let [dir? (.isDirectory f)
+        name (.getName f)]
+    {:name (if dir? (str name "/") name)
+     :path (.getAbsolutePath f)
+     :dir? dir?
+     :size (.length f)
+     :last-modified (.lastModified f)}))
 
 (defn list-files [path]
   (let [f (io/file path)]
