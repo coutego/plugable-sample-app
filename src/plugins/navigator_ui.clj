@@ -27,4 +27,4 @@
    {:navigator-ui/renderer-factory
     {:constructor [create-main-renderer :navigator/state]}}
    
-   :shell-tui/main-renderer [:navigator-ui/renderer-factory]})
+   :shell-tui/main-renderer :navigator-ui/renderer-factory})

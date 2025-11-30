@@ -31,10 +31,16 @@
     (s/put-string screen x y (str "(bottom renderer)" (apply str (repeat (- width 17) " "))))
     screen))
 
+(defn make-renderers-map [top main bottom]
+  {:top top :main main :bottom bottom})
+
 ;; Extension point handlers
 (defn- update-renderer [db section renderer]
-  (update-in db [:beans :shell-tui/render :constructor 3]
-             assoc section renderer))
+  (let [idx (case section
+              :top 1
+              :main 2
+              :bottom 3)]
+    (assoc-in db [:beans :shell-tui/renderers :constructor idx] renderer)))
 
 (defn- process-top-renderer [db values]
   (if (seq values)
@@ -119,13 +125,17 @@
     :shell-tui/stop-app!
     {:constructor [stop-app! :shell-tui/screen-manager]}
 
+    :shell-tui/renderers
+    {:constructor [make-renderers-map
+                   default-top-renderer
+                   default-main-renderer
+                   default-bottom-renderer]}
+
     :shell-tui/render 
     {:constructor [render-shell! 
                   :shell-tui/screen-manager
                   '?state
-                  {:top default-top-renderer
-                   :main default-main-renderer
-                   :bottom default-bottom-renderer}]}
+                  :shell-tui/renderers]}
     
     :shell-tui/main
     {:constructor [main-loop
