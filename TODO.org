@@ -61,7 +61,7 @@
 * DONE Document persistence-plugin in PLUGINS.org
 * DONE Document help-plugin in PLUGINS.org
 * DONE Document shell-tui in PLUGINS.org
-* TODO Document file-navigator in PLUGINS.org
+* DONE Document file-navigator in PLUGINS.org
 * TODO Document navigator-ui in PLUGINS.org
 * TODO Document fs-local-plugin in PLUGINS.org
 * TODO Document file-viewer in PLUGINS.org

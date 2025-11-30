@@ -198,3 +198,72 @@ This document describes the plugins available in the application, their extensio
   - **Layout**: The screen is strictly divided into Top (1 row), Bottom (1 row), and Main (remaining rows).
   - **Event Loop**: Uses `lanterna.screen/get-key-blocking` to wait for input. It supports a global quit key ('q').
   - **Rendering**: It clears and redraws the screen on every input event. It delegates the actual drawing of each section to the injected renderers.
+
+* file-navigator
+- **Description**:
+  The File Navigator plugin implements the core logic for file system traversal and management. It maintains the state of the current directory, the list of files, and the selection cursor. It is agnostic of the UI and the underlying file system implementation, delegating the actual file operations to registered handlers.
+
+- **Extension Points**:
+  - `:navigator/handlers`:
+    Registers file system handlers that can list files for specific paths (e.g., local disk, zip files, network shares).
+    
+    **Schema**:
+    - `:id` (keyword): Unique identifier.
+    - `:name` (string): Display name.
+    - `:handler` (fn): Function `(fn [path])` returning a list of file entries.
+    - `:supports?` (fn): Predicate `(fn [path])` returning true if this handler can handle the path.
+
+  - `:navigator/actions`:
+    Registers actions that can be performed on files (e.g., delete, rename).
+    
+    **Schema**:
+    - `:id` (keyword): Unique identifier.
+    - `:name` (string): Display name.
+    - `:action` (fn): Function to execute the action.
+    - `:enabled?` (fn, optional): Predicate to check if action is available.
+
+  - `:navigator/filters`:
+    Registers filters to hide files from the list.
+    
+    **Schema**:
+    - `:id` (keyword): Unique identifier.
+    - `:name` (string): Display name.
+    - `:predicate` (fn): Function `(fn [entry])` returning true if entry should be shown.
+
+  - `:navigator/sorters`:
+    Registers sorting strategies for the file list.
+    
+    **Schema**:
+    - `:id` (keyword): Unique identifier.
+    - `:name` (string): Display name.
+    - `:comparator` (fn): Comparator function for sorting.
+
+- **Beans**:
+  - `:navigator/state`:
+    An atom holding the navigation state.
+    - **Structure**:
+      - `:current-path`: String path of current directory.
+      - `:entries`: Vector of file maps in current directory (filtered/sorted).
+      - `:all-entries`: Vector of all file maps (unfiltered).
+      - `:selected-index`: Integer index of selected file.
+      - `:scroll-offset`: Integer scroll position.
+      - `:viewing-entry`: File map if currently viewing a file, else nil.
+      - `:search-mode?`: Boolean, true if search input is active.
+      - `:search-query`: String, current search/filter query.
+
+  - `:navigator/load-path!`:
+    Function `(fn [path])` to change the current directory. It finds the appropriate handler and updates the state.
+
+  - `:navigator/navigate-into`:
+    Function `(fn [])` to enter the currently selected directory or view the selected file.
+
+  - `:navigator/navigate-back`:
+    Function `(fn [])` to go to the parent directory or exit file viewer.
+
+  - `:navigator/update-filter!`:
+    Function `(fn [query])` to filter the current file list based on a search query.
+
+- **Implementation Details**:
+  - **Handler Selection**: When loading a path, it iterates through registered handlers and picks the first one where `supports?` returns true.
+  - **State Management**: It uses a single atom for state, ensuring UI consistency.
+  - **Virtual Entries**: It automatically adds a `..` entry for parent directory navigation.
