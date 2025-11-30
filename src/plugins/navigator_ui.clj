@@ -15,5 +15,5 @@
 
 (defplugin
   {:id :navigator-ui
-   :deps [:shell-tui :fs-local-plugin]
+   :deps [shell/plugin fs/plugin]
    :shell-tui/main-renderer render-file-list})
