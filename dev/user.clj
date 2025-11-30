@@ -1,5 +1,7 @@
 (ns user
   (:require
+            [clojure.test :as t]
+            [clojure.tools.namespace.repl :as repl]
             [plugins.config :as config]
             [plugins.persistence :as persistence]
             [pluggable-injectable.core :as pluggable-injectable]
@@ -38,8 +40,9 @@
 
 (defn run-tests []
   (println "Running all tests...")
-  ((requiring-resolve 'cognitect.test-runner.api/test)
-   {:dirs ["test"]}))
+  (repl/set-refresh-dirs "src" "test")
+  (repl/refresh)
+  (t/run-all-tests #"^.*-test$"))
 
 ;; Automatically start the system when loading user.clj
 (defn start-development []
