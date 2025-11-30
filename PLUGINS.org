@@ -153,3 +153,48 @@ This document describes the plugins available in the application, their extensio
 - **Implementation Details**:
   - **Aggregation**: The plugin collects all registered topics and categories from the extension points and stores them in the application state map under `:help/topics` and `:help/categories` respectively.
   - **Validation**: It uses Malli schemas to validate the structure of topics and categories provided by other plugins.
+
+* shell-tui
+- **Description**:
+  The Shell TUI plugin provides the core Text User Interface infrastructure using `clojure-lanterna`. It manages the terminal screen, the main event loop, and the layout of the application. The screen is divided into three horizontal sections: Top Bar, Main Content Area, and Bottom Bar.
+
+- **Extension Points**:
+  - `:shell-tui/top-renderer`:
+    Registers a function to render the top bar (header).
+    - **Handler**: Takes the last registered value.
+    - **Signature**: `(fn [screen state])`
+
+  - `:shell-tui/main-renderer`:
+    Registers a function to render the main content area.
+    - **Handler**: Takes the last registered value.
+    - **Signature**: `(fn [screen state])`
+
+  - `:shell-tui/bottom-renderer`:
+    Registers a function to render the bottom bar (footer).
+    - **Handler**: Takes the last registered value.
+    - **Signature**: `(fn [screen state])`
+
+  - `:shell-tui/key-handler`:
+    Registers a function to handle keyboard input events.
+    - **Handler**: Collects all handlers into a list.
+    - **Signature**: `(fn [key])`
+    - **Behavior**: All registered handlers are called in order for every key press (except 'q' which quits).
+
+- **Beans**:
+  - `:shell-tui/screen-manager`:
+    Manages the state of the Lanterna screen and the application's UI state (like scroll offset).
+    - **Structure**: `{:screen (atom nil), :state (atom {:scroll-offset 0})}`
+
+  - `:shell-tui/start-app!`:
+    Initializes the terminal screen and starts the UI.
+
+  - `:shell-tui/stop-app!`:
+    Stops the terminal screen and cleans up resources.
+
+  - `:shell-tui/main`:
+    The entry point for the application loop. It starts the app, enters the event loop (waiting for input and rendering), and stops the app upon exit.
+
+- **Implementation Details**:
+  - **Layout**: The screen is strictly divided into Top (1 row), Bottom (1 row), and Main (remaining rows).
+  - **Event Loop**: Uses `lanterna.screen/get-key-blocking` to wait for input. It supports a global quit key ('q').
+  - **Rendering**: It clears and redraws the screen on every input event. It delegates the actual drawing of each section to the injected renderers.
