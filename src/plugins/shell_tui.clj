@@ -49,34 +49,43 @@
 ;; Main rendering function
 (defn render-shell!
   "Main render function that composes all sections"
-  [screen state renderers]
-  (let [{:keys [top main bottom]} renderers]
-    (s/clear screen)
+  [manager state renderers]
+  (if-let [screen @(:screen manager)]
+    (let [{:keys [top main bottom]} renderers]
+      (s/clear screen)
 
-    ;; Render each section
-    (-> screen
-        (top state)
-        (main state)
-        (bottom state))
+      ;; Render each section
+      (-> screen
+          (top state)
+          (main state)
+          (bottom state))
 
-    ;; Actually update the screen
-    (s/redraw screen)))
+      ;; Actually update the screen
+      (s/redraw screen))
+    (println "Shell TUI: No screen available to render")))
 
 ;; Screen manager state
 (defn create-screen-manager []
-  {:screen nil
+  {:screen (atom nil)
    :state (atom {:scroll-offset 0})})
 
 ;; Screen lifecycle functions  
 (defn start-app! [manager]
   (let [screen (s/get-screen :swing)]
     (s/start screen)
-    (assoc manager :screen screen)))
+    (reset! (:screen manager) screen)
+    manager))
 
 (defn stop-app! [manager]
-  (when-let [screen (:screen manager)]
-    (s/stop screen))
-  (assoc manager :screen nil))
+  (when-let [screen @(:screen manager)]
+    (s/stop screen)
+    (reset! (:screen manager) nil))
+  manager)
+
+(defn main-loop [manager render-fn _start-res]
+  (println "Shell TUI: Initial render")
+  (render-fn @(:state manager))
+  manager)
 
 ;; Plugin definition
 (def plugin
@@ -111,7 +120,13 @@
                   '?state
                   {:top default-top-renderer
                    :main default-main-renderer
-                   :bottom default-bottom-renderer}]}}})
+                   :bottom default-bottom-renderer}]}
+    
+    :shell-tui/main
+    {:constructor [main-loop
+                   :shell-tui/screen-manager
+                   :shell-tui/render
+                   :shell-tui/start-app!]}}})
 
 ;; Utility functions for other plugins to use
 (defn clear-section!
