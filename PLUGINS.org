@@ -13,17 +13,55 @@ This document describes the plugins available in the application, their extensio
 ** Core Infrastructure Plugins
 
 *** config-plugin
-- **Description**: Manages application and plugin configuration settings. It provides a way to define typed settings with validation and persistence.
+- **Description**:
+  The Configuration Plugin serves as the central registry and manager for application settings. It allows other plugins to define their configuration requirements declaratively. Instead of plugins managing their own configuration files or state atoms, they register settings with this plugin. This ensures a consistent way to store, retrieve, and validate user preferences across the entire application.
+
 - **Extension Points**:
-  - `:config/settings`: List of configuration settings. Each setting is a map with:
-    - `:name` (keyword): The unique identifier for the setting.
-    - `:type` (keyword): One of `:text`, `:integer`, `:number`, `:choice`.
-    - `:choices` (optional, sequential): Valid values for `:choice` type.
-    - `:validator` (optional, fn): A function that takes a value and returns nil if valid, or an error string if invalid.
+  - `:config/settings`:
+    This extension point allows plugins to register their configuration options. It expects a list of setting definitions.
+    
+    **Schema**:
+    Each setting is a map containing:
+    - `:name` (keyword, required): The unique identifier for the setting (e.g., `:theme`, `:max-items`).
+    - `:type` (keyword, required): The data type. Supported types are:
+      - `:text`: Simple string values.
+      - `:integer`: Whole numbers.
+      - `:number`: Floating point numbers.
+      - `:choice`: A value selected from a predefined list.
+    - `:choices` (sequential, optional): Required if type is `:choice`. A list of valid values.
+    - `:validator` (function, optional): A custom validation function. It receives the value and should return `nil` if valid, or an error string if invalid.
+
+    **Example**:
+    #+BEGIN_SRC clojure
+    [{:name :ui-theme
+      :type :choice
+      :choices ["dark" "light" "dracula"]}
+     {:name :max-history-items
+      :type :integer
+      :validator #(if (pos? %) nil "Must be positive")}]
+    #+END_SRC
+
 - **Beans**:
-  - `:config/get-setting`: A function `(fn [plugin-id setting-key])` that retrieves a setting value.
-  - `:config/set-setting`: A function `(fn [plugin-id setting-key value])` that sets a setting value after validation.
+  - `:config/get-setting`:
+    A function used to retrieve the current value of a setting.
+    - **Signature**: `(fn [plugin-id setting-key])`
+    - **Arguments**:
+      - `plugin-id`: The ID of the plugin requesting the setting (used for namespacing storage).
+      - `setting-key`: The keyword name of the setting to retrieve.
+    - **Returns**: The stored value, or `nil` if not set.
+    - **Throws**: Exception if the setting key is not registered.
+
+  - `:config/set-setting`:
+    A function used to update a setting's value. It performs validation against the setting definition before saving.
+    - **Signature**: `(fn [plugin-id setting-key value])`
+    - **Arguments**:
+      - `plugin-id`: The ID of the plugin owning the setting.
+      - `setting-key`: The keyword name of the setting.
+      - `value`: The new value to store.
+    - **Returns**: The value that was stored.
+    - **Throws**: Exception if the setting is unknown or if the value fails validation (type check or custom validator).
+
 - **Implementation Details**:
-  - Depends on `persistence-plugin` to store values.
-  - Validates values against the schema defined in the extension point before storing.
-  - Provides built-in persistence queries `:list-settings` and `:settings-count`.
+  - **Storage**: This plugin does not implement storage logic itself. It relies on the `persistence-plugin` to physically store the values. It acts as a typed, validating layer on top of the raw key-value storage.
+  - **Validation**: It uses Malli schemas internally to validate the structure of the setting definitions themselves, ensuring plugins don't register malformed settings.
+  - **Queries**: It registers specific queries (`:list-settings`, `:settings-count`) with the persistence layer to allow introspection of the configuration state.
