@@ -119,6 +119,9 @@
              :search-query ""))
     (println "No handler for path:" path)))
 
+(defn refresh-path! [state handlers]
+  (load-path! state handlers (:current-path @state)))
+
 (defn update-filter! [state query]
   (let [{:keys [all-entries]} @state
         filtered (if (empty? query)
@@ -162,6 +165,17 @@
     (load-path! state handlers start-path)
     state))
 
+;; Command factories
+(defn create-refresh-command [state handlers]
+  {:id :navigator/refresh
+   :name "Refresh"
+   :action #(refresh-path! state handlers)})
+
+(defn create-root-command [state handlers]
+  {:id :navigator/go-to-root
+   :name "Go to Root"
+   :action #(load-path! state handlers "/")})
+
 (def plugin
   {:id :file-navigator
 
@@ -191,6 +205,11 @@
                    :navigator/state
                    :navigator/handlers]}
     
+    :navigator/refresh-path!
+    {:constructor [(fn [state handlers] (partial refresh-path! state handlers))
+                   :navigator/state
+                   :navigator/handlers]}
+    
     :navigator/update-filter!
     {:constructor [(fn [state] (partial update-filter! state))
                    :navigator/state]}
@@ -203,4 +222,12 @@
     :navigator/navigate-back
     {:constructor [(fn [state handlers] (partial navigate-back state handlers))
                    :navigator/state
-                   :navigator/handlers]}}})
+                   :navigator/handlers]}
+    
+    :navigator/refresh-command
+    {:constructor [create-refresh-command :navigator/state :navigator/handlers]}
+    
+    :navigator/root-command
+    {:constructor [create-root-command :navigator/state :navigator/handlers]}}
+   
+   :shell/commands [:navigator/refresh-command :navigator/root-command]})

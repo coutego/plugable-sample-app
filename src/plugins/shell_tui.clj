@@ -128,6 +128,12 @@
   (stop-app! manager)
   manager)
 
+;; Command factories
+(defn create-quit-command [manager]
+  {:id :shell-tui/quit
+   :name "Quit Application"
+   :action #(stop-app! manager)})
+
 ;; Plugin definition
 (def plugin
   {:id :shell-tui
@@ -184,7 +190,12 @@
                    :shell-tui/screen-manager
                    :shell-tui/render
                    :shell-tui/start-app!
-                   :shell-tui/key-handlers]}}})
+                   :shell-tui/key-handlers]}
+    
+    :shell-tui/quit-command
+    {:constructor [create-quit-command :shell-tui/screen-manager]}}
+   
+   :shell/commands [:shell-tui/quit-command]})
 
 ;; Utility functions for other plugins to use
 (defn clear-section!
