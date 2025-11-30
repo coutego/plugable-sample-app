@@ -1,4 +1,8 @@
+#+INCLUDE: setup.orgh
+#+AUTHOR: Coutego
+#+DATE: 2025-11-29
 #+TITLE: Plugin Documentation
+
 This document describes the plugins available in the application, their extension points, beans, and implementation details.
 
 * config-plugin
