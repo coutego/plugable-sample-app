@@ -1,18 +1,53 @@
-* Pluggable Configuration Example
-This project demonstrates the use of the Pluggable framework with a
-configuration plugin.
+* Pluggable TUI File Explorer
+This project is a modular file explorer for the terminal, built in Clojure.
+It serves as a realistic example of building applications using the **Pluggable** and **Injectable** frameworks.
+
+The application is designed to be completely extensible, where every feature (including the core file navigation) is implemented as a plugin.
+
+** Objectives
+The main objective is to demonstrate a plugin-based architecture in a non-trivial application.
+The specific functional goal is to build a TUI (Text User Interface) File Explorer similar to Midnight Commander or Ranger, but composed entirely of loosely coupled plugins.
+
+** Architecture
+The application is built upon two small libraries:
+1. **Pluggable**: A framework for defining plugins, dependencies, and extension points. It allows plugins to modify the application state and define "hooks" for other plugins.
+2. **Injectable**: A lightweight Dependency Injection (DI) container. Plugins define "beans" (components) that are wired together to form the running application.
+
+*** The Plugin System
+The application is simply a collection of plugins loaded into a container.
+- **Core Infrastructure**: Plugins that provide basic services.
+  - =config-plugin=: Manages configuration settings.
+  - =persistence-plugin=: Provides key-value storage for other plugins.
+  - =help-plugin=: Manages documentation and help topics.
+  - =shell-tui=: Manages the terminal screen, layout (Top Bar, Main Area, Bottom Bar), and rendering loop using =clojure-lanterna=.
+
+- **File Explorer Functionality** (Planned/In Progress):
+  - =file-navigator=: Core logic for filesystem traversal, filtering, and sorting.
+  - =navigator-ui=: Renders the file list and handles navigation input.
+  - =search-plugin=: Provides file search capabilities.
+  - =visualizer-plugin=: Renders file content (preview).
+
+** Implementation Strategy
+The development follows a layered approach:
+
+1. **Foundation**: Establish the core infrastructure plugins (=config=, =persistence=, =injectable= integration). *[Mostly Complete]*
+2. **TUI Shell**: Implement the =shell-tui= plugin to provide a generic 3-pane layout (Header, Content, Footer) and an event loop for handling input and rendering. *[In Progress]*
+3. **Navigation Logic**: Implement the domain logic for file system access in =file-navigator=, defining extension points for different file system handlers (local, network, etc.).
+4. **UI Integration**: Connect the domain logic to the TUI by implementing a renderer in =navigator-ui= that plugs into the =shell-tui= extension points.
+5. **Expansion**: Add specific visualizers (Text, Markdown, Java) and utilities (Search, Stats) as separate plugins that hook into the visualizer and navigator extension points.
 
 ** Development
 Start a REPL and evaluate forms in =dev/user.clj=.
 
-** Structure
+*** Structure
 - =src/pluggable/= - Pluggable framework source
 - =src/injectable/= - Injectable framework source
 - =src/plugins/= - Plugin implementations
 - =dev/= - Development utilities and examples
 - =test/= - Tests
+- =docs/= - Detailed documentation for plugins and architecture
 
-** Usage
+*** Usage
 1. Start your REPL
 2. The system will automatically start via =user/start-development=
 3. Use =(reset)= to reload changes
