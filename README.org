@@ -1,5 +1,6 @@
 * Pluggable TUI File Explorer
-This project is a modular file explorer for the terminal, built in Clojure.
+This project is a modular file explorer for the terminal, built in Clojure. It was implemented with aider.chat using gemini3-preview.
+
 It serves as a realistic example of building applications using the **Pluggable** and **Injectable** frameworks.
 
 The application is designed to be completely extensible, where every feature (including the core file navigation) is implemented as a plugin.

@@ -36,14 +36,8 @@
   [{:pattern #"^#+ .*" :type :header}
    {:pattern #"`[^`]*`" :type :code}])
 
-(def default-registry
-  {".clj" clojure-rules
-   ".cljc" clojure-rules
-   ".edn" clojure-rules
-   ".json" json-rules
-   ".md" markdown-rules})
-
-(defonce syntax-registry (atom default-registry))
+;; Registry starts empty, populated by extensions
+(defonce syntax-registry (atom {}))
 
 (def syntax-def-schema
   [:map
@@ -150,5 +144,16 @@
    :extensions [{:key :syntax/definitions
                  :handler process-syntax-defs
                  :doc "List of syntax highlighting definitions"}]
+   
+   ;; Register default syntaxes via the extension point
+   :syntax/definitions [{:id :clojure
+                         :extensions [".clj" ".cljc" ".edn"]
+                         :rules clojure-rules}
+                        {:id :json
+                         :extensions [".json"]
+                         :rules json-rules}
+                        {:id :markdown
+                         :extensions [".md"]
+                         :rules markdown-rules}]
    
    :viewer/handlers [highlighter-handler]})
