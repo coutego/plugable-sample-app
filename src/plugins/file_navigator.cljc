@@ -3,7 +3,8 @@
   (:require [malli.core :as m]
             [malli.error :as me]
             [pluggable.core :refer [defplugin]]
-            [clojure.java.io :as io]))
+            [clojure.java.io :as io]
+            [clojure.string :as str]))
 
 (def handler-schema
   [:map
@@ -109,11 +110,28 @@
                     (vec sorted-files))]
       (swap! state assoc
              :current-path path
+             :all-entries entries
              :entries entries
              :selected-index 0
              :scroll-offset 0
-             :viewing-entry nil))
+             :viewing-entry nil
+             :search-mode? false
+             :search-query ""))
     (println "No handler for path:" path)))
+
+(defn update-filter! [state query]
+  (let [{:keys [all-entries]} @state
+        filtered (if (empty? query)
+                   all-entries
+                   (filterv (fn [e] 
+                              (or (= (:name e) "../") 
+                                  (str/includes? (str/lower-case (:name e)) (str/lower-case query))))
+                            all-entries))]
+    (swap! state assoc 
+           :entries filtered
+           :selected-index 0
+           :scroll-offset 0
+           :search-query query)))
 
 (defn navigate-into [state handlers]
   (let [{:keys [entries selected-index]} @state
@@ -135,9 +153,12 @@
   (let [start-path (.getCanonicalPath (io/file "."))
         state (atom {:current-path start-path
                      :entries []
+                     :all-entries []
                      :selected-index 0
                      :scroll-offset 0
-                     :viewing-entry nil})]
+                     :viewing-entry nil
+                     :search-mode? false
+                     :search-query ""})]
     (load-path! state handlers start-path)
     state))
 
@@ -169,6 +190,10 @@
     {:constructor [(fn [state handlers] (partial load-path! state handlers))
                    :navigator/state
                    :navigator/handlers]}
+    
+    :navigator/update-filter!
+    {:constructor [(fn [state] (partial update-filter! state))
+                   :navigator/state]}
     
     :navigator/navigate-into
     {:constructor [(fn [state handlers] (partial navigate-into state handlers))

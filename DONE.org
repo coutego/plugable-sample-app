@@ -47,3 +47,6 @@ For the top we could have some 'menu' (for the time being, just some indication
 of tools to use and what they do?) For the bottom we could have the typical
 footer of text editors like Emacs or vim that provide some inforamtion abotu
 status and the object being operated on
+
+* DONE Allow to search in the current view by pressing '/'
+In the file viewer, this will work as a narrower, as soon as I type part of a word, the file shows only files that match that word (and '..'). In the file viewer it searches inside the text and moves to the first occurrence.
