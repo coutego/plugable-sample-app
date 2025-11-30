@@ -19,15 +19,19 @@
       (throw (ex-info "Invalid command" {:errors (me/humanize errors)})))))
 
 (defn build-commands-map [& commands]
+  (println "DEBUG: build-commands-map called with" (count commands) "commands")
   (reduce (fn [acc cmd]
             (if (and (map? cmd) (:id cmd))
               (assoc acc (:id cmd) cmd)
-              acc))
+              (do
+                (println "DEBUG: Skipping invalid command:" cmd)
+                acc)))
           {}
           commands))
 
 (defn- process-commands [db commands-lists]
   (let [all-commands (apply concat commands-lists)
+        _ (println "DEBUG: process-commands received" (count all-commands) "raw commands:" all-commands)
         _ (doseq [cmd all-commands] (validate-command cmd))
         
         ;; We construct a bean definition that calls build-commands-map
@@ -132,6 +136,7 @@
     
     ;; Global toggle
     (when (or (= key \space) (= key :ctrl-p)) 
+      (println "DEBUG: Opening command palette with commands:" (keys commands))
       (swap! state assoc :open? true :query "" :selected-index 0)
       :consumed)))
 
