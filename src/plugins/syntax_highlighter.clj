@@ -1,6 +1,8 @@
 (ns plugins.syntax-highlighter
   "Plugin that provides syntax highlighting for the file viewer"
   (:require [clojure.string :as str]
+            [malli.core :as m]
+            [malli.error :as me]
             [pluggable.core :refer [defplugin]]
             [plugins.shell-tui :as shell]
             [plugins.file-viewer :as viewer]
@@ -14,6 +16,7 @@
    :bool    :red
    :header  :red
    :code    :green
+   :type    :blue
    :default :white})
 
 (def clojure-rules
@@ -33,14 +36,39 @@
   [{:pattern #"^#+ .*" :type :header}
    {:pattern #"`[^`]*`" :type :code}])
 
+(def default-registry
+  {".clj" clojure-rules
+   ".cljc" clojure-rules
+   ".edn" clojure-rules
+   ".json" json-rules
+   ".md" markdown-rules})
+
+(defonce syntax-registry (atom default-registry))
+
+(def syntax-def-schema
+  [:map
+   [:id keyword?]
+   [:extensions [:sequential string?]]
+   [:rules [:sequential [:map [:pattern any?] [:type keyword?]]]]])
+
+(defn- validate-syntax-defs [defs]
+  (when-let [errors (m/explain [:sequential syntax-def-schema] defs)]
+    (throw (ex-info "Invalid syntax definitions" {:errors (me/humanize errors)}))))
+
+(defn- process-syntax-defs [db defs-lists]
+  (let [all-defs (apply concat defs-lists)
+        _ (validate-syntax-defs all-defs)]
+    (doseq [def all-defs]
+      (let [rules (:rules def)]
+        (doseq [ext (:extensions def)]
+          (swap! syntax-registry assoc ext rules))))
+    (assoc db :syntax/definitions all-defs)))
+
 (defn get-rules [filename]
-  (cond
-    (or (str/ends-with? filename ".clj")
-        (str/ends-with? filename ".cljc")
-        (str/ends-with? filename ".edn")) clojure-rules
-    (str/ends-with? filename ".json") json-rules
-    (str/ends-with? filename ".md") markdown-rules
-    :else nil))
+  (some (fn [[ext rules]]
+          (when (str/ends-with? filename ext)
+            rules))
+        @syntax-registry))
 
 (defn tokenize-line [line rules]
   (loop [remaining line
@@ -118,4 +146,9 @@
 (defplugin
   {:id :syntax-highlighter
    :deps [viewer/plugin]
+   
+   :extensions [{:key :syntax/definitions
+                 :handler process-syntax-defs
+                 :doc "List of syntax highlighting definitions"}]
+   
    :viewer/handlers [highlighter-handler]})

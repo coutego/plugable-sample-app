@@ -13,7 +13,8 @@
             [plugins.file-details :as file-details]
             [plugins.git-status :as git-status]
             [plugins.command-palette :as command-palette]
-            [plugins.syntax-highlighter :as syntax-highlighter]))
+            [plugins.syntax-highlighter :as syntax-highlighter]
+            [plugins.java-syntax-highlighter :as java-syntax-highlighter]))
 
 ;; Prevent reloading this namespace during repl refresh
 ;;(repl/disable-reload! *ns*)
@@ -37,7 +38,8 @@
                               plugins.file-viewer/plugin
                               plugins.file-details/plugin
                               plugins.git-status/plugin
-                              plugins.syntax-highlighter/plugin]))))
+                              plugins.syntax-highlighter/plugin
+                              plugins.java-syntax-highlighter/plugin]))))
 
 (defn start []
   (println "Starting development system...")
