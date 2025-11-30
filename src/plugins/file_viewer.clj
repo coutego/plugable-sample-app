@@ -32,7 +32,7 @@
   (let [content (try (slurp (:path entry)) (catch Exception _ "Error reading file"))
         lines (str/split-lines content)
         {:keys [height]} (get (shell/get-section-dimensions screen) section)
-        scroll-offset (:scroll-offset @shell-state)]
+        scroll-offset (:scroll-offset shell-state)]
     (shell/clear-section! screen section)
     (doseq [[i line] (map-indexed vector (take height (drop scroll-offset lines)))]
       (shell/write-line-in-section! screen section line :row i))
