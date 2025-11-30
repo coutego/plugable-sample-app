@@ -23,7 +23,11 @@
   3. Initialize state with current directory.
   4. Update `plugins.navigator-ui` to render from state.
 
-* TODO Connect Input Handling to Navigation
+* DONE Connect Input Handling to Navigation
+  1. Add `:shell-tui/key-handler` extension point to `shell-tui`.
+  2. Implement event loop in `shell-tui` to capture keys and dispatch to handlers.
+  3. Implement key handler in `navigator-ui` to update selection state on Up/Down/j/k.
+
 * TODO Implement Directory Changing (Enter/Back)
 * TODO Add File Sorting
 * TODO Add File Filtering

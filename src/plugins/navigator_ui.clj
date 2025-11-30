@@ -20,11 +20,28 @@
 (defn create-main-renderer [nav-state]
   (partial render-file-list nav-state))
 
+(defn handle-key [nav-state key]
+  (let [{:keys [entries selected-index]} @nav-state
+        max-index (dec (count entries))]
+    (case key
+      :down (swap! nav-state update :selected-index #(min max-index (inc %)))
+      :up   (swap! nav-state update :selected-index #(max 0 (dec %)))
+      \j    (swap! nav-state update :selected-index #(min max-index (inc %)))
+      \k    (swap! nav-state update :selected-index #(max 0 (dec %)))
+      nil)))
+
+(defn create-key-handler [nav-state]
+  (partial handle-key nav-state))
+
 (defplugin
   {:id :navigator-ui
    :deps [shell/plugin nav/plugin]
    :beans
    {:navigator-ui/renderer-factory
-    {:constructor [create-main-renderer :navigator/state]}}
+    {:constructor [create-main-renderer :navigator/state]}
+    
+    :navigator-ui/key-handler-factory
+    {:constructor [create-key-handler :navigator/state]}}
    
-   :shell-tui/main-renderer :navigator-ui/renderer-factory})
+   :shell-tui/main-renderer :navigator-ui/renderer-factory
+   :shell-tui/key-handler :navigator-ui/key-handler-factory})

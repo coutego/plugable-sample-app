@@ -57,6 +57,11 @@
     (update-renderer db :bottom (last values))
     db))
 
+(defn- process-key-handler [db values]
+  (if (seq values)
+    (assoc-in db [:beans :shell-tui/key-handlers :constructor 1] values)
+    db))
+
 ;; Main rendering function
 (defn render-shell!
   "Main render function that composes all sections"
@@ -93,9 +98,18 @@
     (reset! (:screen manager) nil))
   manager)
 
-(defn main-loop [manager render-fn _start-res]
-  (println "Shell TUI: Initial render")
-  (render-fn @(:state manager))
+(defn main-loop [manager render-fn start-res key-handlers]
+  (println "Shell TUI: Starting main loop")
+  (let [screen @(:screen manager)]
+    (render-fn @(:state manager))
+    (loop []
+      (let [key (s/get-key-blocking screen)]
+        (when (not= key \q)
+          (doseq [handler key-handlers]
+            (handler key))
+          (render-fn @(:state manager))
+          (recur)))))
+  (println "Shell TUI: Exiting main loop")
   manager)
 
 ;; Plugin definition
@@ -113,7 +127,11 @@
 
     {:key :shell-tui/bottom-renderer
      :handler process-bottom-renderer
-     :doc "Function that renders the bottom bar (1 line). Takes [screen state] as args."}]
+     :doc "Function that renders the bottom bar (1 line). Takes [screen state] as args."}
+    
+    {:key :shell-tui/key-handler
+     :handler process-key-handler
+     :doc "Function that handles key events. Takes [key] as arg."}]
 
    :beans
    {:shell-tui/screen-manager 
@@ -137,11 +155,15 @@
                   '?state
                   :shell-tui/renderers]}
     
+    :shell-tui/key-handlers
+    {:constructor [identity []]}
+    
     :shell-tui/main
     {:constructor [main-loop
                    :shell-tui/screen-manager
                    :shell-tui/render
-                   :shell-tui/start-app!]}}})
+                   :shell-tui/start-app!
+                   :shell-tui/key-handlers]}}})
 
 ;; Utility functions for other plugins to use
 (defn clear-section!
