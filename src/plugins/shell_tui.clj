@@ -35,7 +35,6 @@
   {:top top :main main :bottom bottom})
 
 (defn collect-handlers [& handlers]
-  (println "DEBUG: collect-handlers received:" handlers)
   (vec handlers))
 
 ;; Extension point handlers
@@ -116,6 +115,7 @@
           (render-fn @(:state manager))
           (recur)))))
   (println "Shell TUI: Exiting main loop")
+  (stop-app! manager)
   manager)
 
 ;; Plugin definition
