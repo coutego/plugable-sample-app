@@ -103,7 +103,8 @@
               (s/put-string screen col-x row-y render-text {:fg color})
               (recur (rest toks) 
                      (+ col-x render-len) 
-                     (- remaining-width render-len)))))))))
+                     (- remaining-width render-len))))))))
+    screen))
 
 (defn supports? [entry]
   (boolean (get-rules (:name entry))))
