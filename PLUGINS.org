@@ -107,3 +107,49 @@ This document describes the plugins available in the application, their extensio
 - **Implementation Details**:
   - **Storage**: Currently implemented as a simple Clojure atom holding a map of maps: `{plugin-id {key value}}`.
   - **Isolation**: All operations require a `plugin-id`, ensuring that plugins cannot accidentally overwrite each other's data (unless they explicitly use another plugin's ID, which is discouraged).
+
+* help-plugin
+- **Description**:
+  The Help Plugin manages the application's documentation and help system. It provides a centralized way for plugins to register help topics and categories, making it easier for users to find information about the application's features and commands.
+
+- **Extension Points**:
+  - `:help/topics`:
+    Allows plugins to register help topics. A topic represents a single unit of documentation, such as a guide for a specific feature or command.
+
+    **Schema**:
+    Each topic is a map containing:
+    - `:id` (keyword, required): Unique identifier for the topic.
+    - `:title` (string, required): The title of the help topic.
+    - `:content` (string, required): The actual help content/text.
+    - `:category` (keyword, optional): The ID of the category this topic belongs to.
+
+    **Example**:
+    #+BEGIN_SRC clojure
+    [{:id :help/navigation
+      :title "Navigation"
+      :content "Use arrow keys or j/k to move..."
+      :category :help/general}]
+    #+END_SRC
+
+  - `:help/categories`:
+    Allows plugins to define categories for organizing help topics.
+
+    **Schema**:
+    Each category is a map containing:
+    - `:id` (keyword, required): Unique identifier for the category.
+    - `:name` (string, required): Display name of the category.
+    - `:description` (string, optional): Brief description of what the category covers.
+
+    **Example**:
+    #+BEGIN_SRC clojure
+    [{:id :help/general
+      :name "General"
+      :description "Basic usage and concepts"}]
+    #+END_SRC
+
+- **Beans**:
+  - None currently exposed directly. The plugin primarily aggregates data into the application state (`:help/topics` and `:help/categories` keys in the `db`).
+
+- **Implementation Details**:
+  - **Aggregation**: The plugin collects all registered topics and categories from the extension points and stores them in the application state map under `:help/topics` and `:help/categories` respectively.
+  - **Validation**: It uses Malli schemas to validate the structure of topics and categories provided by other plugins.

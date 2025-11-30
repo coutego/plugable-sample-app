@@ -59,7 +59,7 @@
 
 * DONE Document config-plugin in PLUGINS.org
 * DONE Document persistence-plugin in PLUGINS.org
-* TODO Document help-plugin in PLUGINS.org
+* DONE Document help-plugin in PLUGINS.org
 * TODO Document shell-tui in PLUGINS.org
 * TODO Document file-navigator in PLUGINS.org
 * TODO Document navigator-ui in PLUGINS.org
