@@ -65,3 +65,56 @@ This document describes the plugins available in the application, their extensio
   - **Storage**: This plugin does not implement storage logic itself. It relies on the `persistence-plugin` to physically store the values. It acts as a typed, validating layer on top of the raw key-value storage.
   - **Validation**: It uses Malli schemas internally to validate the structure of the setting definitions themselves, ensuring plugins don't register malformed settings.
   - **Queries**: It registers specific queries (`:list-settings`, `:settings-count`) with the persistence layer to allow introspection of the configuration state.
+
+*** persistence-plugin
+- **Description**:
+  The Persistence Plugin provides a unified key-value storage mechanism for all other plugins. It abstracts the underlying storage implementation (currently an in-memory atom, but could be a file or database) and provides namespacing per plugin to prevent collisions. It also includes a query system that allows plugins to expose read-only views of their stored data.
+
+- **Extension Points**:
+  - `:persistence/queries`:
+    Allows plugins to define named queries that can be executed against the storage. This is useful for exposing aggregated data or specific views without exposing the raw storage structure.
+    
+    **Schema**:
+    Each query definition is a map containing:
+    - `:name` (keyword, required): The unique identifier for the query.
+    - `:query` (function, required): The function that implements the query logic. It receives the raw storage atom and the plugin ID as first arguments, followed by any additional arguments passed at execution time.
+    - `:doc` (string, optional): Documentation for the query.
+
+    **Example**:
+    #+BEGIN_SRC clojure
+    [{:name :count-entries
+      :doc "Counts number of entries for a plugin"
+      :query (fn [storage plugin-id]
+               (count (get @storage plugin-id)))}]
+    #+END_SRC
+
+- **Beans**:
+  - `:persistence/store`:
+    Stores a value for a specific key under the plugin's namespace.
+    - **Signature**: `(fn [plugin-id key value])`
+    - **Returns**: The stored value.
+
+  - `:persistence/get`:
+    Retrieves a value.
+    - **Signature**: `(fn [plugin-id key])`
+    - **Returns**: The value or `nil`.
+
+  - `:persistence/remove`:
+    Removes a key-value pair.
+    - **Signature**: `(fn [plugin-id key])`
+    - **Returns**: `nil`.
+
+  - `:persistence/clear`:
+    Clears all data for a specific plugin.
+    - **Signature**: `(fn [plugin-id])`
+    - **Returns**: `nil`.
+
+  - `:persistence/execute-query`:
+    Executes a registered query.
+    - **Signature**: `(fn [query-name & args])`
+    - **Returns**: The result of the query function.
+    - **Throws**: Exception if the query name is unknown.
+
+- **Implementation Details**:
+  - **Storage**: Currently implemented as a simple Clojure atom holding a map of maps: `{plugin-id {key value}}`.
+  - **Isolation**: All operations require a `plugin-id`, ensuring that plugins cannot accidentally overwrite each other's data (unless they explicitly use another plugin's ID, which is discouraged).
