@@ -6,7 +6,8 @@
             [plugins.persistence :as persistence]
             [pluggable-injectable.core :as pluggable-injectable]
             [plugins.shell-tui :as shell-tui]
-            [plugins.fs-local :as fs-local]))
+            [plugins.fs-local :as fs-local]
+            [plugins.navigator-ui :as navigator-ui]))
 
 ;; Prevent reloading this namespace during repl refresh
 ;;(repl/disable-reload! *ns*)
@@ -23,7 +24,8 @@
                               plugins.persistence/plugin
                               plugins.config/plugin
                               plugins.shell-tui/plugin
-                              plugins.fs-local/plugin]))))
+                              plugins.fs-local/plugin
+                              plugins.navigator-ui/plugin]))))
 
 (defn start []
   (println "Starting development system...")

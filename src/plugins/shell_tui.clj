@@ -3,12 +3,12 @@
   (:require [lanterna.screen :as s]))
 
 ;; Helper functions for section dimensions
-(defn- get-screen-dimensions [screen]
+(defn get-screen-dimensions [screen]
   (let [[cols rows] (s/get-size screen)]
     {:width cols
      :height rows}))
 
-(defn- get-section-dimensions [screen]
+(defn get-section-dimensions [screen]
   (let [{:keys [width height]} (get-screen-dimensions screen)]
     {:top {:x 0 :y 0 :width width :height 1}
      :main {:x 0 :y 1 :width width :height (- height 2)}

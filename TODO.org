@@ -6,7 +6,7 @@
   3. Define the plugin structure that registers this handler using the `:navigator/handlers` extension point defined in `plugins.file-navigator`.
   4. Ensure the handler definition matches the `handler-schema` (id, name, handler, supports?).
 
-* TODO Create Basic Navigator UI Plugin
+* DONE Create Basic Navigator UI Plugin
   We need to visualize the file list in the main area of the TUI.
   
   1. Create a new namespace `plugins.navigator-ui`.
