@@ -32,8 +32,7 @@
         text (if viewing-entry
                " Viewer Mode | q: Quit | h/Back: Return to list | j/k/Up/Down: Scroll"
                " Browser Mode | q: Quit | j/k/Up/Down: Nav | Enter/l: Open | h/Back: Parent")]
-    (shell/clear-section! screen :top)
-    (shell/write-line-in-section! screen :top text :row 0)
+    (shell/write-line-in-section! screen :top text :row 0 :fg :white :bg :blue)
     screen))
 
 (defn create-top-renderer [nav-state]
@@ -41,15 +40,30 @@
 
 (defn render-bottom-bar [nav-state screen shell-state]
   (let [{:keys [current-path entries selected-index viewing-entry]} @nav-state
+        {:keys [width]} (:bottom (shell/get-section-dimensions screen))
         selected (get entries selected-index)
-        text (if viewing-entry
-               (str " File: " (:path viewing-entry) " | Size: " (:size viewing-entry) " bytes")
-               (str " Path: " current-path 
-                    (when selected 
-                      (str " | Selected: " (:name selected) 
-                           (when-not (:dir? selected) (str " (" (:size selected) " bytes)"))))))]
-    (shell/clear-section! screen :bottom)
-    (shell/write-line-in-section! screen :bottom text :row 0)
+        
+        prefix (if viewing-entry " File: " " Path: ")
+        path-str (if viewing-entry (:path viewing-entry) current-path)
+        suffix (if viewing-entry
+                 (str " | Size: " (:size viewing-entry) " bytes")
+                 (when selected 
+                   (str " | Selected: " (:name selected) 
+                        (when-not (:dir? selected) (str " (" (:size selected) " bytes)")))))
+        
+        ;; Calculate available space for path
+        static-len (+ (count prefix) (count (or suffix "")))
+        available-len (- width static-len)
+        
+        ;; Truncate path if needed
+        display-path (if (and (> (count path-str) available-len) (> available-len 3))
+                       (str "..." (subs path-str (- (count path-str) (- available-len 3))))
+                       (if (> (count path-str) available-len)
+                         (subs path-str (- (count path-str) available-len))
+                         path-str))
+        
+        text (str prefix display-path suffix)]
+    (shell/write-line-in-section! screen :bottom text :row 0 :fg :white :bg :blue)
     screen))
 
 (defn create-bottom-renderer [nav-state]
