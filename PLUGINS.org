@@ -340,3 +340,27 @@ This document describes the plugins available in the application, their extensio
 - **Implementation Details**:
   - **Default Viewer**: Includes a `text-viewer` that reads the file content using `slurp` and renders it line by line, respecting the scroll offset from `shell-state`.
   - **Error Handling**: The default viewer catches exceptions during file reading (e.g., binary files, permission errors) and displays a simple error message.
+
+* file-details
+- **Description**:
+  The File Details plugin enhances the file navigator UI by allowing other plugins to add columns to the file list. It provides a default implementation for "Size" and "Permissions" columns.
+
+- **Extension Points**:
+  - `:navigator-ui/columns`:
+    Registers columns to be displayed in the file list.
+
+    **Schema**:
+    - `:id` (keyword): Unique identifier for the column.
+    - `:header` (string): Column header text (currently unused in UI but good for documentation).
+    - `:width` (integer): Fixed width of the column in characters.
+    - `:render` (fn): Function `(fn [entry])` that takes a file entry and returns a string representation for that column.
+
+- **Beans**:
+  - `:navigator-ui/columns`:
+    A list of all registered columns, aggregated from the extension point. This bean is injected into the `navigator-ui` renderer.
+
+- **Implementation Details**:
+  - **Default Columns**:
+    - **Size**: Formats the file size in bytes, KB, MB, or GB. Displays `<DIR>` for directories.
+    - **Permissions**: Displays POSIX file permissions (e.g., `rwxr-xr-x`) using `java.nio.file.Files`.
+  - **Aggregation**: The plugin collects columns from all other plugins and removes duplicates based on ID, preserving the registration order.
