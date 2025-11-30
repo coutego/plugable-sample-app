@@ -56,3 +56,14 @@
   2. Implement a viewer handler that supports binary files (or all files).
   3. Read the file in chunks of bytes.
   4. Render the output in the standard hex dump format: Offset | Hex Bytes | ASCII representation.
+
+* TODO Document config-plugin in PLUGINS.org
+* TODO Document persistence-plugin in PLUGINS.org
+* TODO Document help-plugin in PLUGINS.org
+* TODO Document shell-tui in PLUGINS.org
+* TODO Document file-navigator in PLUGINS.org
+* TODO Document navigator-ui in PLUGINS.org
+* TODO Document fs-local-plugin in PLUGINS.org
+* TODO Document file-viewer in PLUGINS.org
+* TODO Document file-details in PLUGINS.org
+* TODO Document git-status in PLUGINS.org

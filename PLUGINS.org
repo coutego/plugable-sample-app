@@ -1,0 +1,11 @@
+* Plugin Documentation
+This document describes the plugins available in the application, their extension points, beans, and implementation details.
+
+** Template
+*** [Plugin ID]
+- **Description**:
+- **Extension Points**:
+  - `[key]`: [doc]
+- **Beans**:
+  - `[bean-id]`: [description]
+- **Implementation Details**:
