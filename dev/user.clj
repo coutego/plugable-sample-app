@@ -6,6 +6,7 @@
             [plugins.persistence :as persistence]
             [pluggable-injectable.core :as pluggable-injectable]
             [plugins.shell-tui :as shell-tui]
+            [plugins.file-navigator :as file-navigator]
             [plugins.fs-local :as fs-local]
             [plugins.navigator-ui :as navigator-ui]
             [plugins.file-viewer :as file-viewer]
@@ -28,7 +29,8 @@
                               plugins.persistence/plugin
                               plugins.config/plugin
                               plugins.shell-tui/plugin
-                              plugins.command-palette/plugin ;; Loaded after shell-tui (uses key-handler) but before others (defines commands)
+                              plugins.command-palette/plugin
+                              plugins.file-navigator/plugin
                               plugins.fs-local/plugin
                               plugins.navigator-ui/plugin
                               plugins.file-viewer/plugin
