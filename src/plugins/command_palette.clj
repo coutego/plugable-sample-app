@@ -13,20 +13,32 @@
    [:name string?]
    [:action fn?]])
 
-(defn- validate-commands [commands]
-  (when-let [errors (m/explain [:sequential command-schema] commands)]
-    (throw (ex-info "Invalid commands" {:errors (me/humanize errors)}))))
+(defn- validate-command [cmd]
+  (when (map? cmd)
+    (when-let [errors (m/explain command-schema cmd)]
+      (throw (ex-info "Invalid command" {:errors (me/humanize errors)})))))
+
+(defn build-commands-map [& commands]
+  (reduce (fn [acc cmd]
+            (if (and (map? cmd) (:id cmd))
+              (assoc acc (:id cmd) cmd)
+              acc))
+          {}
+          commands))
 
 (defn- process-commands [db commands-lists]
   (let [all-commands (apply concat commands-lists)
-        _ (validate-commands all-commands)
-        commands-map (reduce (fn [acc cmd]
-                               (assoc acc (:id cmd) cmd))
-                             {}
-                             all-commands)]
+        _ (doseq [cmd all-commands] (validate-command cmd))
+        
+        ;; We construct a bean definition that calls build-commands-map
+        ;; with all the provided commands (some might be keywords/bean-refs, some maps)
+        bean-def (into [build-commands-map] all-commands)]
+    
     (-> db
-        (assoc :shell/commands commands-map)
-        (update :beans assoc :shell/commands [:= commands-map]))))
+        ;; We can't put the resolved map in the db directly because it depends on beans
+        ;; so we just put the raw list for reference if needed
+        (assoc :shell/raw-commands all-commands)
+        (update :beans assoc :shell/commands bean-def))))
 
 ;; State
 (defn init-state []
