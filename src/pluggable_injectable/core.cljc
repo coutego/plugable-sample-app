@@ -68,7 +68,7 @@
    loadonce map. Otherwise, those beans will be cached."
   [plugins & [current-container]]
   (let [{:keys [beans reusable-beans]} (plug/load-plugins
-                                        (concat [injectable-plugin] plugins))
+                                        (vec (concat [injectable-plugin] plugins)))
         reusable-beans (if current-container
                          (merge reusable-beans
                                 (reuse-container-keys current-container
@@ -109,4 +109,3 @@
                  :doc doc}
         ret     (if spec (assoc ret :spec spec) ret)]
     ret))
-
