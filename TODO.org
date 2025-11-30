@@ -58,3 +58,4 @@
 * DONE Document file-viewer in PLUGINS.org
 * DONE Document file-details in PLUGINS.org
 * DONE Document git-status in PLUGINS.org
+* DONE Document command-palette in PLUGINS.org

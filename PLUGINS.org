@@ -379,3 +379,29 @@ This document describes the plugins available in the application, their extensio
   - **Git Detection**: It recursively checks parent directories for a `.git` folder to determine the git root. It caches this information to avoid repeated disk I/O.
   - **Status Retrieval**: It uses `git status --porcelain` to get a machine-readable status of the repository. The result is parsed and cached for a short duration (2 seconds) to balance performance and freshness.
   - **Column Rendering**: It registers a "Git" column that displays the 2-character status code (e.g., `M `, `??`, `A `) for each file. If a file is unmodified or not in a git repo, it displays empty space.
+
+* command-palette
+- **Description**:
+  The Command Palette plugin provides a discoverable way to execute actions without remembering all key bindings. It displays a searchable overlay list of commands registered by other plugins.
+
+- **Extension Points**:
+  - `:shell/commands`:
+    Registers named actions that can be executed from the command palette.
+
+    **Schema**:
+    - `:id` (keyword): Unique identifier for the command.
+    - `:name` (string): Display name of the command.
+    - `:action` (fn): Function to execute when the command is selected.
+
+- **Beans**:
+  - `:command-palette/state`:
+    An atom holding the state of the command palette (open/closed, search query, selection).
+  - `:command-palette/overlay-renderer`:
+    A function that renders the command palette overlay on top of the main screen content.
+  - `:command-palette/key-handler`:
+    A function that handles keyboard input when the command palette is open (navigation, filtering, execution).
+
+- **Implementation Details**:
+  - **Overlay**: It uses the `:shell-tui/overlay-renderer` extension point to draw a centered box with the list of commands.
+  - **Fuzzy Search**: It filters the list of commands based on the user's input query.
+  - **Global Toggle**: It registers a global key handler (Space or Ctrl+P) to open the palette.
