@@ -6,14 +6,14 @@
             [pluggable.core :refer [defplugin]]))
 
 (defn- render-file-list [nav-state screen shell-state]
-  (let [{:keys [entries selected-index]} @nav-state
+  (let [{:keys [entries selected-index scroll-offset]} @nav-state
         {:keys [height]} (:main (shell/get-section-dimensions screen))
-        ;; Simple scrolling logic: keep selected index visible
-        ;; For now, just take first N
-        visible-entries (take height entries)]
+        current-scroll (or scroll-offset 0)
+        visible-entries (take height (drop current-scroll entries))]
     (shell/clear-section! screen :main)
     (doseq [[i f] (map-indexed vector visible-entries)]
-      (let [prefix (if (= i selected-index) "> " "  ")
+      (let [actual-index (+ i current-scroll)
+            prefix (if (= actual-index selected-index) "> " "  ")
             text (str prefix (:name f))]
         (shell/write-line-in-section! screen :main text :row i)))
     screen))
@@ -56,8 +56,12 @@
   (partial render-bottom-bar nav-state))
 
 (defn handle-key [nav-state navigate-into navigate-back screen-manager key]
-  (let [{:keys [entries selected-index viewing-entry]} @nav-state
-        shell-state (:state screen-manager)]
+  (let [{:keys [entries selected-index viewing-entry scroll-offset]} @nav-state
+        shell-state (:state screen-manager)
+        screen @(:screen screen-manager)
+        {:keys [height]} (if screen 
+                           (:main (shell/get-section-dimensions screen))
+                           {:height 10})]
     (if viewing-entry
       (case key
         :down (swap! shell-state update :scroll-offset inc)
@@ -68,12 +72,23 @@
         \h         (navigate-back)
         :left      (navigate-back)
         nil)
-      (let [max-index (dec (count entries))]
+      (let [max-index (dec (count entries))
+            current-scroll (or scroll-offset 0)
+            update-selection 
+            (fn [new-index]
+              (let [new-index (max 0 (min max-index new-index))
+                    new-scroll (cond
+                                 (< new-index current-scroll) new-index
+                                 (>= new-index (+ current-scroll height)) (- new-index height -1)
+                                 :else current-scroll)]
+                (swap! nav-state assoc 
+                       :selected-index new-index 
+                       :scroll-offset new-scroll)))]
         (case key
-          :down (swap! nav-state update :selected-index #(min max-index (inc %)))
-          :up   (swap! nav-state update :selected-index #(max 0 (dec %)))
-          \j    (swap! nav-state update :selected-index #(min max-index (inc %)))
-          \k    (swap! nav-state update :selected-index #(max 0 (dec %)))
+          :down (update-selection (inc selected-index))
+          :up   (update-selection (dec selected-index))
+          \j    (update-selection (inc selected-index))
+          \k    (update-selection (dec selected-index))
           
           :enter (navigate-into)
           \l     (navigate-into)

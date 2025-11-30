@@ -111,6 +111,7 @@
              :current-path path
              :entries entries
              :selected-index 0
+             :scroll-offset 0
              :viewing-entry nil))
     (println "No handler for path:" path)))
 
@@ -135,6 +136,7 @@
         state (atom {:current-path start-path
                      :entries []
                      :selected-index 0
+                     :scroll-offset 0
                      :viewing-entry nil})]
     (load-path! state handlers start-path)
     state))
