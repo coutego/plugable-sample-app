@@ -110,26 +110,32 @@
       (swap! state assoc
              :current-path path
              :entries entries
-             :selected-index 0))
+             :selected-index 0
+             :viewing-entry nil))
     (println "No handler for path:" path)))
 
 (defn navigate-into [state handlers]
   (let [{:keys [entries selected-index]} @state
         selected (get entries selected-index)]
-    (when (and selected (:dir? selected))
-      (load-path! state handlers (:path selected)))))
+    (when selected
+      (if (:dir? selected)
+        (load-path! state handlers (:path selected))
+        (swap! state assoc :viewing-entry selected)))))
 
 (defn navigate-back [state handlers]
-  (let [{:keys [current-path]} @state
-        parent (.getParent (io/file current-path))]
-    (when parent
-      (load-path! state handlers parent))))
+  (let [{:keys [current-path viewing-entry]} @state]
+    (if viewing-entry
+      (swap! state assoc :viewing-entry nil)
+      (let [parent (.getParent (io/file current-path))]
+        (when parent
+          (load-path! state handlers parent))))))
 
 (defn init-navigator [handlers]
   (let [start-path (.getCanonicalPath (io/file "."))
         state (atom {:current-path start-path
                      :entries []
-                     :selected-index 0})]
+                     :selected-index 0
+                     :viewing-entry nil})]
     (load-path! state handlers start-path)
     state))
 
