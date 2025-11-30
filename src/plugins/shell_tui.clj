@@ -137,7 +137,7 @@
 (defn clear-section!
   "Utility function to clear a specific section of the screen"
   [screen section]
-  (let [{:keys [x y width height]} (get section (get-section-dimensions screen))]
+  (let [{:keys [x y width height]} (get (get-section-dimensions screen) section)]
     (doseq [row (range height)
             col (range width)]
       (s/put-string screen (+ x col) (+ y row) " "))
@@ -146,7 +146,7 @@
 (defn write-line-in-section!
   "Utility function to write a line of text in a specific section"
   [screen section text & {:keys [row] :or {row 0}}]
-  (let [{:keys [x y width]} (get section (get-section-dimensions screen))
+  (let [{:keys [x y width]} (get (get-section-dimensions screen) section)
         trimmed-text (if (> (count text) width)
                       (subs text 0 width)
                       (str text (apply str (repeat (- width (count text)) " "))))]
