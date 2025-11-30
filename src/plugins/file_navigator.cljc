@@ -53,7 +53,9 @@
                              (assoc acc (:id handler) handler))
                            {}
                            all-handlers)]
-    (assoc db :navigator/handlers handlers-map)))
+    (-> db
+        (assoc :navigator/handlers handlers-map)
+        (update :beans assoc :navigator/handlers [:= handlers-map]))))
 
 (defn- process-actions [db actions-lists]
   (let [all-actions (apply concat actions-lists)
@@ -62,7 +64,9 @@
                             (assoc acc (:id action) action))
                           {}
                           all-actions)]
-    (assoc db :navigator/actions actions-map)))
+    (-> db
+        (assoc :navigator/actions actions-map)
+        (update :beans assoc :navigator/actions [:= actions-map]))))
 
 (defn- process-filters [db filters-lists]
   (let [all-filters (apply concat filters-lists)
@@ -71,7 +75,9 @@
                             (assoc acc (:id filter) filter))
                           {}
                           all-filters)]
-    (assoc db :navigator/filters filters-map)))
+    (-> db
+        (assoc :navigator/filters filters-map)
+        (update :beans assoc :navigator/filters [:= filters-map]))))
 
 (defn- process-sorters [db sorters-lists]
   (let [all-sorters (apply concat sorters-lists)
@@ -80,7 +86,9 @@
                             (assoc acc (:id sorter) sorter))
                           {}
                           all-sorters)]
-    (assoc db :navigator/sorters sorters-map)))
+    (-> db
+        (assoc :navigator/sorters sorters-map)
+        (update :beans assoc :navigator/sorters [:= sorters-map]))))
 
 ;; State management
 
