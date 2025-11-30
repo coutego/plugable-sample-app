@@ -141,10 +141,10 @@
 (defn create-key-handler [state commands]
   (partial handle-key state commands))
 
-(defn create-quit-command [stop-app-fn]
+(defn create-quit-command [manager]
   {:id :shell-tui/quit
    :name "Quit Application"
-   :action stop-app-fn})
+   :action #(shell/stop-app! manager)})
 
 (def plugin
   {:id :command-palette
@@ -163,7 +163,7 @@
            {:constructor [create-key-handler :command-palette/state :shell/commands]}
            
            :command-palette/quit-command
-           {:constructor [create-quit-command :shell-tui/stop-app!]}}
+           {:constructor [create-quit-command :shell-tui/screen-manager]}}
    
    :shell-tui/overlay-renderer :command-palette/overlay-renderer
    :shell-tui/key-handler :command-palette/key-handler

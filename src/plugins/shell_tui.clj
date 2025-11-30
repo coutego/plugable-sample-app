@@ -180,9 +180,8 @@
     :shell-tui/start-app! 
     {:constructor [start-app! :shell-tui/screen-manager]}
     
-    :shell-tui/stop-app!
-    {:constructor [stop-app! :shell-tui/screen-manager]}
-
+    ;; Removed stop-app! bean to prevent premature execution
+    
     :shell-tui/renderers
     {:constructor [make-renderers-map
                    default-top-renderer
