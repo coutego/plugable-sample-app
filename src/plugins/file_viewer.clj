@@ -54,7 +54,7 @@
    :extensions [{:key :viewer/handlers
                  :handler process-handlers
                  :doc "List of file viewer handlers"}]
-   :viewer/handlers [text-viewer]
+   :viewer/handlers []
    :beans {:viewer/render-view
            {:constructor [(fn [handlers] (partial render-view handlers))
                           :viewer/handlers]}}})
