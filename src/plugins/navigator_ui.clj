@@ -27,6 +27,34 @@
 (defn create-main-renderer [nav-state render-view]
   (partial render-main nav-state render-view))
 
+(defn render-top-bar [nav-state screen shell-state]
+  (let [{:keys [viewing-entry]} @nav-state
+        text (if viewing-entry
+               " Viewer Mode | q: Quit | h/Back: Return to list | j/k/Up/Down: Scroll"
+               " Browser Mode | q: Quit | j/k/Up/Down: Nav | Enter/l: Open | h/Back: Parent")]
+    (shell/clear-section! screen :top)
+    (shell/write-line-in-section! screen :top text :row 0)
+    screen))
+
+(defn create-top-renderer [nav-state]
+  (partial render-top-bar nav-state))
+
+(defn render-bottom-bar [nav-state screen shell-state]
+  (let [{:keys [current-path entries selected-index viewing-entry]} @nav-state
+        selected (get entries selected-index)
+        text (if viewing-entry
+               (str " File: " (:path viewing-entry) " | Size: " (:size viewing-entry) " bytes")
+               (str " Path: " current-path 
+                    (when selected 
+                      (str " | Selected: " (:name selected) 
+                           (when-not (:dir? selected) (str " (" (:size selected) " bytes)"))))))]
+    (shell/clear-section! screen :bottom)
+    (shell/write-line-in-section! screen :bottom text :row 0)
+    screen))
+
+(defn create-bottom-renderer [nav-state]
+  (partial render-bottom-bar nav-state))
+
 (defn handle-key [nav-state navigate-into navigate-back screen-manager key]
   (let [{:keys [entries selected-index viewing-entry]} @nav-state
         shell-state (:state screen-manager)]
@@ -69,6 +97,12 @@
                    :navigator/state
                    :viewer/render-view]}
     
+    :navigator-ui/top-renderer-factory
+    {:constructor [create-top-renderer :navigator/state]}
+
+    :navigator-ui/bottom-renderer-factory
+    {:constructor [create-bottom-renderer :navigator/state]}
+    
     :navigator-ui/key-handler-factory
     {:constructor [create-key-handler 
                    :navigator/state
@@ -76,5 +110,7 @@
                    :navigator/navigate-back
                    :shell-tui/screen-manager]}}
    
+   :shell-tui/top-renderer :navigator-ui/top-renderer-factory
    :shell-tui/main-renderer :navigator-ui/renderer-factory
+   :shell-tui/bottom-renderer :navigator-ui/bottom-renderer-factory
    :shell-tui/key-handler :navigator-ui/key-handler-factory})
