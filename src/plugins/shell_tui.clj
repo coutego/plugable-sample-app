@@ -118,12 +118,17 @@
   (let [screen @(:screen manager)]
     (render-fn @(:state manager))
     (loop []
-      (let [key (s/get-key-blocking screen)]
-        (when (not= key \q)
-          (doseq [handler key-handlers]
-            (handler key))
-          (render-fn @(:state manager))
-          (recur)))))
+      (let [key (s/get-key-blocking screen)
+            ;; Try to find a handler that consumes the key
+            consumed? (some #(= :consumed (% key)) key-handlers)]
+        
+        (if consumed?
+          (do
+            (render-fn @(:state manager))
+            (recur))
+          (when (not= key \q)
+            (render-fn @(:state manager))
+            (recur))))))
   (println "Shell TUI: Exiting main loop")
   (stop-app! manager)
   manager)

@@ -51,19 +51,31 @@
           x (quot (- width box-width) 2)
           y (quot (- height box-height) 2)
           
-          visible-cmds (take (- box-height 2) (drop (max 0 (- selected-index (- box-height 3))) sorted-cmds))]
+          ;; Ensure selected index is within bounds of filtered list
+          valid-selected-index (if (empty? sorted-cmds) 
+                                 0 
+                                 (min selected-index (dec (count sorted-cmds))))
+          
+          ;; Calculate scroll window
+          list-height (- box-height 2)
+          scroll-offset (max 0 (- valid-selected-index (dec list-height)))
+          visible-cmds (take list-height (drop scroll-offset sorted-cmds))]
       
-      ;; Draw box background
+      ;; Draw box background and border
       (doseq [r (range box-height)
               c (range box-width)]
         (s/put-string screen (+ x c) (+ y r) " " {:bg :cyan}))
       
       ;; Draw input line
-      (s/put-string screen (+ x 1) (+ y 1) (str "> " query) {:bg :cyan :fg :white :styles #{:bold}})
+      (s/put-string screen (+ x 1) (+ y 0) (str "> " query "_") {:bg :cyan :fg :white :styles #{:bold}})
+      
+      ;; Draw separator
+      (s/put-string screen (+ x 0) (+ y 1) (apply str (repeat box-width "-")) {:bg :cyan :fg :black})
       
       ;; Draw commands
       (doseq [[i cmd] (map-indexed vector visible-cmds)]
-        (let [selected? (= i selected-index)
+        (let [absolute-index (+ i scroll-offset)
+              selected? (= absolute-index valid-selected-index)
               bg (if selected? :white :cyan)
               fg (if selected? :black :white)]
           (s/put-string screen (+ x 1) (+ y 2 i) 
@@ -84,25 +96,32 @@
           max-index (dec (count sorted-cmds))]
       
       (case key
-        :escape (swap! state assoc :open? false :query "" :selected-index 0)
+        :escape (do (swap! state assoc :open? false :query "" :selected-index 0) :consumed)
         :enter (do
                  (when-let [cmd (get (vec sorted-cmds) selected-index)]
                    ((:action cmd)))
-                 (swap! state assoc :open? false :query "" :selected-index 0))
-        :up (swap! state update :selected-index #(max 0 (dec %)))
-        :down (swap! state update :selected-index #(min max-index (inc %)))
-        :backspace (swap! state update :query #(if (empty? %) "" (subs % 0 (dec (count %)))))
+                 (swap! state assoc :open? false :query "" :selected-index 0)
+                 :consumed)
+        :up (do (swap! state update :selected-index #(max 0 (dec %))) :consumed)
+        :down (do (swap! state update :selected-index #(min max-index (inc %))) :consumed)
+        :backspace (do (swap! state (fn [s] 
+                                      (-> s 
+                                          (update :query #(if (empty? %) "" (subs % 0 (dec (count %)))))
+                                          (assoc :selected-index 0))))
+                       :consumed)
         
         (if (char? key)
-          (swap! state (fn [s] 
-                         (-> s 
-                             (update :query str key)
-                             (assoc :selected-index 0))))
-          nil)))
+          (do (swap! state (fn [s] 
+                             (-> s 
+                                 (update :query str key)
+                                 (assoc :selected-index 0))))
+              :consumed)
+          :consumed))) ;; Consume all other keys when open
     
     ;; Global toggle
-    (when (or (= key \space) (= key :ctrl-p)) ;; Using space for now as Ctrl+P might be tricky in some terminals
-      (swap! state assoc :open? true :query "" :selected-index 0))))
+    (when (or (= key \space) (= key :ctrl-p)) 
+      (swap! state assoc :open? true :query "" :selected-index 0)
+      :consumed)))
 
 (defn create-overlay-renderer [state commands]
   (partial render-overlay state commands))
